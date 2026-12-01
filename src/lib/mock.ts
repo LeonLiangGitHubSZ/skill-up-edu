@@ -146,7 +146,7 @@ export const PAPERS: Record<string, PaperSpec> = {
   },
   "13000": {
     minutes: 150,
-    note: "题型和分值参照英语（二）00015（2012 年版）的试卷估计；阅读、填空类每部分整篇抽一篇材料。",
+    note: "题型和分值参照英语（二）00015（2012 年版）的试卷估计；阅读、填空类每部分整篇抽一篇材料。2027 年 4 月起 13000 改用新教材《英语（专升本）》（韩宝成、罗凯洲，2026），题型可能有变化，以新大纲为准。",
     sections: [
       { label: "阅读判断", type: "single", lessons: ["13000-u90-l1", "13000-u90-l2"], whole: true, count: 10, points: 1 },
       { label: "阅读选择", type: "single", lessons: ["13000-u90-l3", "13000-u90-l4"], whole: true, count: 5, points: 2 },

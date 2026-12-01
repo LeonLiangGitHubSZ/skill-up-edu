@@ -130,7 +130,7 @@ export function Me() {
         <div className="card soft small">
           <p>Skill Up EDU · 江苏自考 计算机科学与技术（专升本）个人学习助手。</p>
           <p>题目由 Claude 按江苏省教育考试院公布的考试大纲原创，答案以指定教材为准；带“待核对”的题请对照教材确认。</p>
-          <p>考试日程来自江苏省教育考试院官网；4 月、7 月、10 月的安排是按往年推测，以官方公布为准。</p>
+          <p>考试日程来自江苏省教育考试院官网；「路线」里标着“按往年推测”的考期，以官方公布为准。</p>
           <p className="muted">数据版本 {state.v} · 记录开始于 {state.created.slice(0, 10)}</p>
         </div>
       </div>

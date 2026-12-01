@@ -154,6 +154,7 @@ function RegistrationNotice() {
     return (
       <div className="notice hot">
         📝 报名窗口开放中，<b>{shortDate(reg.end)} 17:00</b> 截止！错过就要等下一个考期。
+        {!reg.estimated && <div className="small">{reg.note}</div>}
         <div className="notice-actions">
           <a className="link" href={REGISTER_URL} target="_blank" rel="noreferrer">去报名</a>
           <button className="link" onClick={confirm}>我已报名</button>
