@@ -161,7 +161,7 @@
           "level": "识记",
           "kp": "游标",
           "stem": "在存储过程中，读取游标当前指向的一行数据、并使游标指向下一行的语句是____。",
-          "answers": ["FETCH", "FETCH…INTO"],
+          "answers": ["FETCH", "FETCH…INTO", "FETCH INTO"],
           "explain": "格式为 FETCH cursor_name INTO 变量1 [, 变量2 …]，变量的个数要与游标定义中 SELECT 的列数一致。"
         },
         {

@@ -56,7 +56,7 @@
           "level": "识记",
           "kp": "系统实现：应用程序访问 MySQL",
           "stem": "在 PHP 中，可以使用函数____建立与 MySQL 数据库服务器的连接。",
-          "answers": ["mysql_connect()", "mysql_pconnect()", "mysqli_connect()"],
+          "answers": ["mysql_connect()", "mysql_pconnect()", "mysqli_connect()", "mysql_connect", "mysql_pconnect", "mysqli_connect"],
           "explain": "早期 PHP 用 mysql_connect()（或建立持久连接的 mysql_pconnect()）连接服务器，再用 mysql_select_db() 选择数据库、mysql_query() 执行 SQL；PHP 7 起旧的 mysql 扩展已被移除，改用 mysqli_connect() 或 PDO。",
           "verify": "核对教材是否讲 PHP 访问 MySQL，以及用的是 mysql_ 还是 mysqli_ 系列函数；若教材不涉及 PHP，本题可略过。"
         },
