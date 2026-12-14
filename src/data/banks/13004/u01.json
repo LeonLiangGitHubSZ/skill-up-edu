@@ -147,7 +147,7 @@
             "p = (LinkList)malloc(sizeof(p));"
           ],
           "answer": 2,
-          "explain": "LinkList 和 p 都是指针，sizeof 得到的只是指针的大小（64 位系统上 8 字节），而一个结点要放 data 和 next（通常 16 字节），写 next 时就越界了；新版 gcc 会给出 allocation of insufficient size 警告，老编译器不提示。malloc、free 在 stdlib.h 中声明。"
+          "explain": "LinkList 和 p 都是指针，sizeof 得到的只是指针的大小（64 位系统上 8 字节），而一个结点要放 data 和 next（通常 16 字节），写 next 时就越界了；新版 gcc 加 -Wextra 编译时会给出 allocation of insufficient size 警告，老编译器不提示。malloc、free 在 stdlib.h 中声明。"
         },
         {
           "id": "13004-u01-l2-q2",

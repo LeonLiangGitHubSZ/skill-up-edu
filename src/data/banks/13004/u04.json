@@ -125,7 +125,7 @@
             "InOrder 的第二个递归调用改为 InOrder(T->rchild)（3 分）",
             "Num 的返回值要再加 1（根结点本身）（4 分）"
           ],
-          "explain": "第 1 处编译时不一定报错（新版 gcc 会给出 allocation of insufficient size 警告），运行时写 lchild、rchild 就越界了。第 3 处的写法对任何树都返回 0：递归到底只会返回 0，加起来还是 0。"
+          "explain": "第 1 处编译时不一定报错（新版 gcc 加 -Wextra 编译时会给出 allocation of insufficient size 警告），运行时写 lchild、rchild 就越界了。第 3 处的写法对任何树都返回 0：递归到底只会返回 0，加起来还是 0。"
         }
       ]
     },

@@ -19,7 +19,7 @@
         { "id": "13000-u09-l1-q3", "type": "single", "level": "应用", "kp": "比较的对象一致：that of",
           "stem": "The population of Shanghai is larger than ____ of Nanjing.",
           "options": ["it", "that", "one", "those"], "answer": 1,
-          "explain": "比较的是两地的人口，不是人口和南京；用 that 代替前面提到的不可数名词 population，复数名词才用 those。" },
+          "explain": "比较的是两地的人口，不是人口和南京；用 that 代替前面提到的单数名词 population（that 也可以代替不可数名词），复数名词才用 those。" },
         { "id": "13000-u09-l1-q4", "type": "single", "level": "领会", "kp": "否定词置于句首的倒装",
           "stem": "Never ____ such a beautiful sunrise before.",
           "options": ["have I seen", "I have seen", "I saw", "did I saw"], "answer": 0,
