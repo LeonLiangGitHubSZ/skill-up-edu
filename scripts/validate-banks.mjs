@@ -135,6 +135,41 @@ for (const course of courses) {
   summary.push(`${course}: ${files.length} 章 ${lessonTotal} 课 ${questionTotal} 题 ${JSON.stringify(typeCount)} 单选答案分布 ${answerCount.map((n, i) => LETTERS[i] + n).join(" ")}`);
 }
 
+// 知识卡（速览模式的讲解）：src/data/notes/<课程>.json，内容是 { 课 id: [要点, …] }
+const NOTES = join(BANKS, "../notes");
+if (existsSync(NOTES)) {
+  for (const f of readdirSync(NOTES).filter((x) => x.endsWith(".json")).sort()) {
+    const course = f.replace(/\.json$/, "");
+    if (process.argv.slice(2).length && !courses.includes(course)) continue;
+    const where = `notes/${f}`;
+    let data;
+    try {
+      data = JSON.parse(readFileSync(join(NOTES, f), "utf8"));
+    } catch (e) {
+      err(where, `JSON 解析失败：${e.message}`);
+      continue;
+    }
+    const dir = join(BANKS, course);
+    if (!existsSync(dir)) { err(where, "没有对应的题库目录"); continue; }
+    const lessons = new Set();
+    for (const uf of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+      for (const l of JSON.parse(readFileSync(join(dir, uf), "utf8")).lessons) lessons.add(l.id);
+    }
+    let n = 0;
+    for (const [id, points] of Object.entries(data)) {
+      const w = `${where} ${id}`;
+      if (!lessons.has(id)) { err(w, "不是这门课的课 id"); continue; }
+      if (!Array.isArray(points) || points.length < 2 || points.length > 8) { err(w, "要点应为 2–8 条"); continue; }
+      points.forEach((p, i) => {
+        if (!nonEmpty(p)) err(w, `第 ${i + 1} 条为空`);
+        else if (p.length > 120) warn(w, `第 ${i + 1} 条 ${p.length} 字，手机上偏长`);
+      });
+      n++;
+    }
+    summary.push(`${course} 知识卡：${n}/${lessons.size} 课`);
+  }
+}
+
 for (const s of summary) console.log(s);
 if (warnings.length) console.log(`\n警告 ${warnings.length} 条：\n` + warnings.slice(0, 50).join("\n") + (warnings.length > 50 ? "\n…" : ""));
 if (errors.length) {

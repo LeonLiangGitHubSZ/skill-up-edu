@@ -1,0 +1,298 @@
+{
+  "00898-u01-l1": [
+    "Web应用基于HTTP（超文本传输协议）：浏览器发请求并显示结果，Web服务器处理请求并返回响应；FTP用于传文件，SMTP、POP3用于邮件",
+    "HTTP通信顺序：建立连接→发送请求→返回响应→关闭连接；URL由协议、主机名（域名或IP）、端口号、资源路径组成，Tomcat默认端口8080",
+    "HTML文档分<head>和<body>，<title>内容显示在浏览器标题栏；JavaScript、VBScript由浏览器解释执行，JSP、PHP、ASP在服务器端执行",
+    "B/S结构由浏览器、Web服务器和数据库服务器组成，客户端只需浏览器；要安装专用客户端软件的是C/S结构",
+    "传统Web应用以静态HTML页面为主，服务器原样返回文件；静态网页内容制作时就固定，不能按用户输入动态生成，也不能访问数据库",
+    "CGI流程：服务器为每个请求启动一个CGI程序（新进程），处理数据后输出HTML返回浏览器；缺点是每个请求一个进程，开销大、效率低"
+  ],
+  "00898-u01-l2": [
+    "扩展名：JSP为.jsp，ASP为.asp，ASP.NET为.aspx，PHP为.php；JSP基于Java可跨平台，ASP、ASP.NET主要运行在Windows的IIS上",
+    "客户端脚本（如JavaScript）在浏览器中执行，响应快、减轻服务器负担；缺点是源代码可见、依赖浏览器、不能直接访问服务器端数据库",
+    "服务器端网页（如JSP）的Java代码在服务器上执行，只把生成的HTML发给浏览器，“查看源代码”看不到Java代码",
+    "数据库的增删改查都用SQL；JSP访问数据库：浏览器请求JSP→JSP通过JDBC发送SQL→数据库返回结果→JSP生成HTML返回浏览器",
+    "JSP由Sun公司倡导，页面由HTML和写在<% %>中的Java代码组成；Web服务器和数据库服务器可装在同一台计算机，也可分开部署",
+    "JSP运行流程：首次请求时容器把JSP翻译成Servlet源文件（.java），编译成.class后执行；以后未修改就直接执行，所以JSP本质是Servlet"
+  ],
+  "00898-u01-l3": [
+    "JSP特点：跨平台（一次编写，到处运行）、可用JavaBean等可重用组件（封装数据和业务逻辑）、内容生成与显示分离；JSP在Servlet容器中转成Servlet执行",
+    "两大编程体系是C/S和B/S；B/S浏览器端语言包括标记语言HTML和JavaScript、VBScript等脚本语言，JSP、ASP、PHP则在服务器端执行",
+    "B/S客户端只需浏览器，维护升级集中在服务器端；C/S要装专用客户端，但交互和响应速度通常更好；两者后台都可用SQL Server、Oracle、MySQL",
+    "Java 2平台分J2SE、J2EE、J2ME；J2EE以J2SE为基础，本质是企业级应用规范，WebLogic、WebSphere是实现它的产品",
+    "J2EE典型4层：客户层、Web层（JSP、Servlet）、业务层（EJB）、企业信息系统层（数据库）；客户层在客户机上，Web层和业务层在J2EE服务器上",
+    "两层：客户端＋数据库服务器（逻辑在客户端）；三层：表示层＋业务逻辑层＋数据层，易维护、可扩展、更安全；N层再把中间层细分"
+  ],
+  "00898-u02-l1": [
+    "Tomcat：Apache的开源免费、轻量级JSP/Servlet容器，适合中小型应用；WebSphere（IBM）、WebLogic（原BEA，现属Oracle）是商业产品",
+    "JAVA_HOME设为JDK安装目录（不是bin），Path加%JAVA_HOME%\\bin；Tomcat（含解压缩版）靠JAVA_HOME或JRE_HOME找到Java环境才能启动",
+    "Tomcat目录：bin启动关闭脚本，conf配置文件（server.xml等），webapps发布Web应用，work存JSP转译的.java和.class，lib放JAR，logs放日志",
+    "访问格式：http://主机:端口/应用名/页面，默认端口8080，地址中不写webapps，如http://localhost:8080/shop/login.jsp",
+    "JSP开发环境由JDK、Web服务器（Tomcat）和集成开发工具组成；搭建顺序：JDK→Tomcat→Eclipse中配置Server Runtime→新建项目→部署运行",
+    "Eclipse中开发Web应用要建Dynamic Web Project（不是Java Project）；其他开发工具有MyEclipse、IntelliJ IDEA、NetBeans等"
+  ],
+  "00898-u03-l1": [
+    "JSP＝HTML＋<% %>等标记中的Java代码；Tomcat在首次请求时把a.jsp转成a_jsp.java，再编译成a_jsp.class，存在work目录下",
+    "JSP元素分三类：脚本元素（声明<%! %>、脚本代码<% %>、表达式<%= %>）、指令元素<%@ %>、动作元素<jsp:xxx>",
+    "隐藏注释<%-- --%>在翻译时丢弃，不发给客户端；HTML注释<!-- -->会发送、查看源代码可见，其中可嵌<%= %>，先在服务器端算出结果",
+    "<%! %>声明的变量是Servlet成员变量，所有用户、所有请求共享并保留（可做计数，注意线程安全）；<% %>中的变量是局部变量，每次请求重新创建",
+    "方法必须在<%! %>中定义：<% %>的代码在_jspService()方法里，方法内不能再定义方法；一个for循环可拆成多个<% %>，中间穿插HTML",
+    "圆周长面积：<%! %>中定义方法，表单提交给本页，getParameter()取半径先判null，再Double.parseDouble()转换，<%= %>调用方法输出"
+  ],
+  "00898-u03-l2": [
+    "声明<%! %>转为类的成员；脚本代码<% %>放进_jspService()，每次请求都执行，变量是局部变量；表达式<%= %>转为out.print()，末尾不能加分号",
+    "指令格式<%@ 指令名 属性=\"值\" %>，在翻译阶段起作用、本身不向客户端输出，有page、include、taglib三种",
+    "page指令：contentType同时设MIME类型和编码，如text/html;charset=UTF-8；import可多次出现，其他属性一般只能设一次",
+    "错误处理：可能出错的页面用errorPage属性指定错误页，错误页自身设isErrorPage=\"true\"后才能使用exception对象",
+    "include指令<%@ include file=\"…\" %>是静态包含：翻译时合并源代码成一个Servlet，可直接共用变量；被包含的可以是.jsp、.html、.txt文件",
+    "taglib指令：<%@ taglib uri=\"标签库URI\" prefix=\"前缀\" %>，uri指明标签库，prefix指定页面中标签的前缀（如<c:if>中的c）"
+  ],
+  "00898-u03-l3": [
+    "动作元素<jsp:xxx>在请求处理阶段执行，有include、forward、param、useBean、setProperty、getProperty、plugin等，没有<jsp:redirect>",
+    "<jsp:forward>是服务器端跳转：地址栏不变、共享request，其后代码不再执行，只能转到本应用内的资源；可写在if/else中做登录验证",
+    "<jsp:param>必须嵌在include、forward或plugin中使用，以请求参数形式传递“名称—值”，目标页用request.getParameter()读取",
+    "<jsp:useBean>先在scope中找同名对象，找不到才新建（scope默认page）；setProperty调用setXxx()赋值，getProperty调用getXxx()并输出",
+    "<jsp:plugin>用于在浏览器中嵌入运行Java Applet（或JavaBean），会生成<object>或<embed>标签",
+    "include指令翻译时合并源代码（静态），生成一个Servlet，共享变量，不能传参；<jsp:include>请求时包含执行结果（动态），各自编译，可用<jsp:param>传参"
+  ],
+  "00898-u03-l4": [
+    "成员变量与局部变量同名时，<% %>和<%= %>中的n指局部变量（遮蔽成员变量），this.n才是<%! %>声明的成员变量，不算重复定义",
+    "<%! %>中的成员变量写在使用位置之后也能用；<% %>中的局部变量必须先定义、赋初值后才能使用，否则编译出错",
+    "<%= %>里必须是有值的表达式：返回void的方法（如out.println()、setAttribute()）和int x = 5这类声明语句都会编译出错",
+    "<%! %>声明的方法不能直接使用out、request等内置对象（它们属于_jspService()），要作为参数传入，或让方法返回字符串再输出",
+    "查看源代码：<!-- -->中的<%= %>已算出结果；<%-- --%>连同其中的JSP代码一起丢弃，常用来屏蔽代码；被Java注释//注掉的语句不执行",
+    "每次访问都从0累加的变量要定义在<% %>中，定义在<%! %>中会跨请求一直累加；循环的“{”和“}”可写在不同<% %>中，中间写HTML"
+  ],
+  "00898-u04-l1": [
+    "9个内置对象：request、response、out、session、application、pageContext、config、page、exception，无须声明即可使用",
+    "pageContext可用getRequest()、getSession()、getOut()等方法取得其他内置对象；application整个Web应用只有一个",
+    "request（HttpServletRequest）：getRemoteAddr()取客户端IP，getRequestURI()取资源路径，getContextPath()取应用路径",
+    "getParameter()返回String，同名多值只取第一个；复选框用getParameterValues()得String[]，没选时为null；数值用Integer.parseInt()转换",
+    "GET把参数以“?名=值&…”附在URL后，地址栏可见、数据量受限；POST把数据放在请求体中，数据量大、相对安全，上传文件必须用POST",
+    "request.setCharacterEncoding(\"UTF-8\")解决POST提交的中文乱码，必须在第一次调用getParameter()之前执行"
+  ],
+  "00898-u04-l2": [
+    "response是HttpServletResponse的实例：setContentType()设MIME类型（如让浏览器按Excel处理），写Cookie用response.addCookie()",
+    "延时跳转：setHeader(\"refresh\",\"秒数;URL=地址\")，只写秒数则定时刷新本页；sendRedirect()是立即重定向，没有延时参数",
+    "状态码：200成功、302重定向、404资源不存在、500服务器内部错误（代码执行出错）；sendError(404,\"信息\")发错误码和提示，setStatus()只设状态码",
+    "out是JspWriter的实例，内容先写入缓冲区（默认8KB，page指令的buffer、autoFlush可设置），缓冲区满或页面结束才发出，减少传输次数",
+    "flush()把缓冲区内容发给客户端；clear()、clearBuffer()只清除不输出，已flush过时clear()抛IOException，clearBuffer()不会",
+    "sendRedirect()是客户端跳转：两次请求、地址栏变、不共享request、可跳到别的站点；<jsp:forward>是服务器端转发：一次请求、地址栏不变、共享request"
+  ],
+  "00898-u04-l3": [
+    "session是HttpSession的实例，数据存在服务器端；session ID（Tomcat中叫JSESSIONID）通常存在客户端Cookie中，服务器靠它区分不同用户",
+    "session在同一用户的多个页面间保存数据，每个用户一个；getId()取唯一ID，isNew()在session刚创建、客户端还没带回ID时为true",
+    "setAttribute(名,值)同名再设会覆盖旧值；getAttribute()返回Object要强转，不存在返回null；removeAttribute()删不存在的属性不报错",
+    "超时按最后一次访问后的不活动时间计算，每次访问重新计时，Tomcat默认30分钟；setMaxInactiveInterval()的参数单位是秒（分钟数要乘60）",
+    "session结束：调用invalidate()、超时、应用停止或服务器关闭；刷新页面不会结束，关闭浏览器后服务器端的session要等超时才销毁",
+    "登录控制：getAttribute(\"user\")为null就sendRedirect(\"login.jsp\")并return；退出页先invalidate()再重定向回登录页"
+  ],
+  "00898-u04-l4": [
+    "application是ServletContext的实例，整个Web应用只有一个、所有用户共享，应用启动时创建、停止时销毁；session则每个用户一个",
+    "application.getRealPath(\"/\")得到应用根目录在服务器上的绝对路径，getServerInfo()返回服务器名称和版本",
+    "访问计数存在application中，不同用户累加的是同一个值；多用户同时修改可能冲突，读改写要放进synchronized块",
+    "pageContext（PageContext）可访问其他对象；config（ServletConfig）用getInitParameter()读初始化参数；page（Object）相当于this",
+    "pageContext.setAttribute(名,值)存在page范围，三参数形式可用REQUEST_SCOPE等常量指定范围；exception对象只能在错误页中使用",
+    "四种范围从小到大：page当前页＜request一次请求（含forward、include到的页面）＜session一次会话＜application整个应用"
+  ],
+  "00898-u04-l5": [
+    "getParameter()：参数在请求中但没有值（如?age=）返回空串\"\"，请求中根本没有该参数返回null，处理表单时两种情况都要判断",
+    "乱码原因：浏览器按页面编码（如UTF-8）编码，服务器默认按ISO-8859-1解码；POST须在第一次getParameter()前setCharacterEncoding()，之后再设无效",
+    "GET乱码：setCharacterEncoding()管不到，可在server.xml设URIEncoding=\"UTF-8\"，或new String(s.getBytes(\"ISO-8859-1\"),\"UTF-8\")",
+    "getParameter()返回字符串，相加是拼接（\"1\"+\"2\"得\"12\"），parseInt()后才能算术相加；getAttribute()不存在时返回null，直接拆箱运算抛空指针异常",
+    "out缓冲区：clearBuffer()丢弃还没发出的内容，flush()立即发出；flush后响应已提交，再sendRedirect()会抛IllegalStateException",
+    "计数器放application，结果是所有用户访问次数的总和；放session，只统计当前用户自己的访问次数"
+  ],
+  "00898-u05-l1": [
+    "Cookie（javax.servlet.http.Cookie）是服务器生成、保存在客户端的小段文本（名/值对，单个一般不超过4KB），浏览器再访问该网站时自动发回",
+    "工作过程：服务器创建Cookie随响应发出→浏览器保存→再次访问时自动带上→服务器读取；临时Cookie在浏览器内存中，持久Cookie以文本文件存在硬盘上",
+    "写：new Cookie(\"名\",\"值\")，response.addCookie()发送；读：request.getCookies()得数组（可能为null），用getName()、getValue()遍历",
+    "setMaxAge(秒)：正数为保存的秒数（持久Cookie）；默认-1（负数）是临时Cookie，关闭浏览器即失效；0表示删除",
+    "同名（路径、域也相同）的新Cookie会覆盖旧的，修改和删除（setMaxAge(0)）都靠写回同名Cookie；值是字符串，计数要parseInt()加1再写回",
+    "常见用途：记住用户名、自动登录、个性化设置、浏览记录；Cookie明文保存，还可能被浏览器禁用，不宜存密码等敏感信息"
+  ],
+  "00898-u05-l2": [
+    "HTTP是无状态协议，会话追踪就是在同一用户的多次请求间识别用户、保持状态；4种方式：隐藏表单域、URL重写、Cookie、session（forward不是）",
+    "隐藏表单域<input type=\"hidden\">简单，但只在提交表单时传递、源代码可见；URL重写把session ID附在URL后，禁用Cookie时仍可用，但每个链接都要处理",
+    "Cookie存在客户端、可长期保存，但可能被禁用、容量小、不安全；session存在服务器端、安全、可存对象，但占用服务器资源",
+    "JSP中可直接用内建session（page指令session属性默认true），Servlet中用request.getSession()获取；getAttribute()返回Object要强转",
+    "web.xml的<session-timeout>单位是分钟，setMaxInactiveInterval()单位是秒，注意区分；isNew()首次访问为true，刷新后为false",
+    "session数据在服务器端，但session ID默认靠Cookie保存在浏览器，禁用Cookie时要改用URL重写传递"
+  ],
+  "00898-u05-l3": [
+    "addCookie()只是把Cookie放进本次响应，本次请求中getCookies()读不到，浏览器保存后下一次请求才会带回",
+    "关闭浏览器后：setMaxAge(正数)且未过期的仍在；没设有效期（默认-1）的临时Cookie消失；setMaxAge(0)的收到即删除",
+    "getCookies()得到的只是副本，setValue()改不到客户端；要修改须response.addCookie()写回同名Cookie，并重新setMaxAge()，否则变成临时Cookie",
+    "浏览器只把属于当前网站（域名、路径匹配）的Cookie发回；Cookie名和值都是字符串，数字要先转成字符串",
+    "禁用Cookie时，response.encodeURL(地址)会把会话ID以“;jsessionid=…”附在地址后；隐藏表单域把上一步收到的值写进hidden框，随表单再次提交",
+    "写：new Cookie(名,值)→setMaxAge()→response.addCookie()；读：request.getCookies()判null→遍历，getName()找到后getValue()取值"
+  ],
+  "00898-u06-l1": [
+    "Model1以JSP为核心，适用于中小型系统，有两种结构：纯JSP由JSP包揽显示、业务逻辑和流程控制，开发快但代码混杂、难维护和重用",
+    "JSP+JavaBean：JavaBean封装业务逻辑和数据，JSP接收请求、调用Bean并显示结果，提高了重用性和可维护性，但流程控制仍在JSP中",
+    "MVC（Model2）：M模型是JavaBean（业务逻辑和数据），V视图是JSP（显示），C控制器是Servlet（接收请求、调用模型、选择视图）",
+    "Model2流程：请求先到Servlet→调用JavaBean处理业务→结果存入request等范围并转发→JSP显示；优点：显示与逻辑分离、可重用、便于分工、一个模型多个视图",
+    "JavaBean条件：public类（放在包中）、public无参构造方法（useBean靠它建对象）、private属性加public的getXxx()/setXxx()",
+    "JavaBean本质是遵循规范的Java类，分可视化（带图形界面）和非可视化两类，JSP中用非可视化JavaBean；引入它可减少页面中的Java代码、实现重用"
+  ],
+  "00898-u06-l2": [
+    "<jsp:useBean id=\"b\" class=\"com.bean.Book\" scope=\"request\"/>：用id不用name，class写完整类名、不带.java，scope只能取四种范围之一",
+    "<jsp:setProperty name=\"b\" property=\"*\"/>把同名请求参数全部自动赋给属性（表单name须与属性名一致），单个属性用param或value；getProperty读出并输出",
+    "JavaBean的4种scope：page只在当前页（默认）；request在一次请求内；session在同一用户的会话内；application被所有用户共享，直到应用停止",
+    "request范围的Bean存为request属性（可用getAttribute()取），只在同一次请求有效：sendRedirect()产生新请求会丢失，要传给下一页用<jsp:forward>",
+    "setProperty自动转换类型：int用Integer.valueOf()，double用Double.valueOf()，boolean用Boolean.valueOf()，非法数字会出错",
+    "<form>的action指定处理页、method指定get/post，提交时各元素以name=value发出；同组单选按钮name相同才互斥；可一页兼显示和处理（先判null），也可分两页"
+  ],
+  "00898-u07-l1": [
+    "字节流顶层是InputStream、OutputStream，字符流顶层是Reader、Writer，都是java.io中的抽象类，出错抛IOException；read()到末尾返回-1",
+    "File类在java.io包，用<%@ page import=\"java.io.*\" %>导入（不是include）；它表示文件或目录，可查属性、创建、删除、改名，但不能读写文件内容",
+    "new File()不会在磁盘上建文件；JSP中相对路径相对的是服务器进程的当前目录而非JSP所在目录，所以常用application.getRealPath()转成绝对路径",
+    "File(父目录,文件名)构造；exists()判存在，getName()取名，length()取字节数；listFiles()得File[]，isFile()/isDirectory()区分文件和目录",
+    "mkdir()只建一级目录（父目录须已存在），mkdirs()连同不存在的父目录一起建，createNewFile()建空文件；delete()删目录时目录必须为空",
+    "mkdir()、delete()用返回值true/false表示成败（失败不抛异常），要检查返回值：如目录不存在就mkdir()创建，已存在就delete()删除"
+  ],
+  "00898-u07-l2": [
+    "读写文本主要用字符流FileReader、FileWriter，常套上BufferedReader、BufferedWriter；FileInputStream、FileOutputStream是字节流",
+    "BufferedReader的readLine()每次读一行（不含换行符），到末尾返回null；标准写法while ((line = br.readLine()) != null)",
+    "输出流先写入缓冲区，调用flush()或close()才真正写到文件，不关闭可能丢内容；BufferedWriter用write()写、newLine()换行",
+    "new FileWriter(文件, true)以追加方式写入；第二个参数为false或省略时覆盖原内容",
+    "上传：表单必须method=\"post\"且enctype=\"multipart/form-data\"；服务器端用getParameter()取不到文件内容，要解析请求输入流或用上传组件",
+    "下载：设Content-Disposition为attachment;filename=文件名弹出保存框，contentType设application/octet-stream，用输出流写出文件"
+  ],
+  "00898-u07-l3": [
+    "new FileWriter(path)一打开就清空原文件，加参数true才追加；文件不存在会自动创建，但所在目录不存在时抛FileNotFoundException",
+    "易错：while (br.readLine() != null)的循环体里再调readLine()，每轮读走两行；BufferedReader应写成while ((line = br.readLine()) != null)",
+    "打开不存在的文件抛FileNotFoundException（IOException的子类），try中其后语句不再执行，只进入第一个匹配的catch，finally总会执行",
+    "catch子类FileNotFoundException要写在IOException前面，否则编译出错；流变量在try外声明并赋null，finally中判断非null再close()",
+    "createNewFile()：文件不存在时创建并返回true，已存在返回false；new File()本身不建文件，所以开始时exists()为false",
+    "复制图片等二进制文件要用字节流FileInputStream、FileOutputStream；字符流会按字符编码转换数据，会损坏二进制内容"
+  ],
+  "00898-u08-l1": [
+    "JDBC（Java DataBase Connectivity）是Java执行SQL、访问关系数据库的标准API，由一组类和接口组成，主要在java.sql包，为各种数据库提供统一接口",
+    "典型用法有两层（Java程序直连数据库）和三层（请求先交中间层服务器）；体系结构：应用程序→JDBC API→DriverManager（管理驱动、建立连接）→驱动→数据库",
+    "4类驱动：JDBC-ODBC桥、本地API部分Java驱动、JDBC网络纯Java驱动（经中间服务器）、本地协议纯Java驱动（直连数据库，最常用，如MySQL Connector/J）",
+    "连接：Class.forName(驱动类名)加载驱动→DriverManager.getConnection(url,用户名,密码)得到Connection；conn不为null即连接成功，用完close()",
+    "加载驱动可能抛ClassNotFoundException（如驱动JAR没放进WEB-INF/lib），建立连接可能抛SQLException（地址、账号错误或数据库未启动）",
+    "MySQL：jdbc:mysql://主机:3306/库名，驱动com.mysql.jdbc.Driver；SQL Server驱动com.microsoft.sqlserver.jdbc.SQLServerDriver"
+  ],
+  "00898-u08-l2": [
+    "JDBC接口：Connection连接，Statement执行SQL，PreparedStatement继承Statement（预编译），CallableStatement调存储过程，ResultSet结果集",
+    "步骤：①加载驱动②建立连接③创建Statement④执行SQL⑤处理结果⑥按ResultSet、Statement、Connection的顺序关闭",
+    "executeQuery()执行SELECT，返回ResultSet；executeUpdate()执行INSERT、UPDATE、DELETE及DDL，返回受影响的行数（DDL返回0）",
+    "execute()可执行任意SQL：返回true表示结果是ResultSet（用getResultSet()取），false表示更新计数或无结果（用getUpdateCount()取）",
+    "游标开始在第一行之前，用while (rs.next())逐行遍历，没next()就getXxx()抛SQLException；getXxx()按列名或列序号取值，序号从1开始",
+    "可滚动只读结果集：createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)，才能用previous()、absolute(n)等"
+  ],
+  "00898-u08-l3": [
+    "连接池预先建立连接并重复使用，避免频繁创建、关闭连接，提高效率，还能限制连接总数；从池中取的Connection调用close()只是归还，不断开物理连接",
+    "原理：初始化时预建若干连接；有空闲就分配，无空闲未达上限就新建，达上限则等待（超时抛异常）；长时间空闲的多余连接被释放",
+    "JNDI取数据源：(DataSource)ctx.lookup(\"java:comp/env/jdbc/名称\")，再getConnection()从池中取连接；DataSource是接口，不能new",
+    "<Resource>属性：maxActive最大活动连接数，maxIdle最多保留的空闲连接数，maxWait最长等待时间；另有name（JNDI名）、driverClassName、url等",
+    "连接池由Tomcat容器创建，容器看不到WEB-INF/lib里的类，所以数据库驱动JAR要放到Tomcat的lib目录",
+    "PreparedStatement用?占位，setXxx(序号,值)赋值（序号从1开始），executeUpdate()返回修改行数；可更新结果集先updateXxx()再updateRow()"
+  ],
+  "00898-u08-l4": [
+    "setXxx(序号,值)的序号是?在SQL语句中的位置（从1开始），与调用setXxx()的先后顺序无关",
+    "PreparedStatement在prepareStatement(sql)时就预编译SQL，执行时调无参的executeQuery()、executeUpdate()；可反复设参数多次执行，效率高",
+    "SQL注入：拼接字符串时输入' OR '1'='1会让条件恒为真；PreparedStatement只把参数当数据，不改变SQL结构，可以防注入",
+    "Statement与PreparedStatement：后者是前者的子接口，都由Connection创建；Statement用createStatement()创建，执行时才传SQL，只能拼接字符串",
+    "可滚动结果集中，last()后getRow()得记录总数，absolute(n)定位到第n行，previous()后退一行",
+    "事务：Connection默认自动提交；setAutoCommit(false)后多条语句成为一个事务，全部成功commit()，出错rollback()撤销全部修改"
+  ],
+  "00898-u10-l1": [
+    "Servlet是运行在服务器端Servlet容器（如Tomcat）中的Java程序，由容器加载、调用并管理生命周期，处理请求、生成动态响应；在浏览器中运行的是Applet",
+    "Servlet特点：高效（常驻内存，每个请求由一个线程处理，CGI则每次新建进程）、方便、功能强大、可移植、安全",
+    "与协议无关的Servlet、ServletConfig、GenericServlet在javax.servlet包；HttpServlet、HttpSession、Cookie在javax.servlet.http包",
+    "生命周期：加载实例化→init()初始化（一次）→每次请求调service()，按请求方式分派给doGet()/doPost()→服务器关闭或应用卸载前destroy()（一次）",
+    "请求到来时容器找到Servlet（必要时加载并初始化），创建request、response对象调用service()；默认只有一个实例，多个请求由多个线程并发处理",
+    "JSP会被翻译成Servlet，JSP宜做显示；Servlet用out.println()输出HTML很繁琐，宜处理请求和控制流程；只做一次的工作（如读配置）写在init()里"
+  ],
+  "00898-u10-l2": [
+    "运行需要JDK和Servlet容器；javac编译时要把Tomcat的lib目录下的servlet-api.jar加入classpath；类文件放WEB-INF/classes/包路径下",
+    "创建步骤：继承HttpServlet→重写doGet()/doPost()（抛ServletException、IOException）→取参数、处理、输出→web.xml配置映射→部署",
+    "HttpServletRequest、HttpServletResponse在javax.servlet.http包，继承ServletRequest、ServletResponse并增加HTTP相关方法",
+    "输出：先setContentType(\"text/html;charset=UTF-8\")，再getWriter()得PrintWriter（不是JspWriter）；二进制用getOutputStream()",
+    "web.xml：<servlet>声明名字和类，<servlet-mapping>用同一<servlet-name>映射到<url-pattern>；访问地址＝/应用名＋url-pattern",
+    "只重写doGet()时，POST请求会返回405错误（不支持该请求方法）；常在doPost()中调用doGet(request, response)统一处理"
+  ],
+  "00898-u10-l3": [
+    "ServletConfig每个Servlet一个，读<init-param>；ServletContext每个应用一个，读<context-param>、共享数据；都在javax.servlet包，由容器创建",
+    "容器调用init(ServletConfig)时传入配置对象，之后用getServletConfig()取得；getInitParameter(\"名\")读参数，它没有getAttribute()",
+    "HttpSession（javax.servlet.http）把无状态HTTP的多次请求联系起来，数据存在服务器端，session ID靠Cookie（JSESSIONID）或URL重写传递",
+    "request.getSession()等同于getSession(true)，没有会话就新建；getSession(false)没有会话时返回null，常用来判断用户是否已登录",
+    "会话控制：getSession()→setAttribute()→getAttribute()→invalidate()或超时结束；服务器关闭、应用卸载也会废弃会话，removeAttribute()只删一个属性",
+    "getServletContext()取得ServletContext（即JSP的application），所有Servlet共享其中的属性，可做全站计数（读改写加synchronized）"
+  ],
+  "00898-u10-l4": [
+    "<load-on-startup>为正整数时，容器启动就实例化Servlet并调用init()；不配置则等到第一次请求时才初始化",
+    "顺序：调用无参构造方法实例化→init()→每次请求service()→销毁前destroy()；init()和destroy()各只调用一次，destroy()不是每次请求后都调用",
+    "一个Servlet只有一个实例，成员变量被所有用户的请求共享并累计（注意线程安全），doGet()中的局部变量每次调用都重新开始",
+    "doGet()、doPost()由HttpServlet的service()按请求方式分派；重写了service()又不调用super.service()，doGet()就不会执行",
+    "<form>不写method时默认GET，Servlet只重写doPost()会返回405；必须先setContentType()再getWriter()，顺序反了中文会显示成乱码（如??）",
+    "无参init()中可直接getInitParameter()（GenericServlet已先保存ServletConfig）；重写带参的init(ServletConfig)须先super.init(config)"
+  ],
+  "00898-u11-l1": [
+    "过滤器（Filter）是Servlet 2.3规范引入的Web组件，在请求到达目标资源前、响应返回后进行处理，常用于统一编码、登录检查、日志、敏感词过滤、表单校验",
+    "Filter、FilterChain、FilterConfig都在javax.servlet包；FilterChain的doFilter()把请求交给下一个过滤器或目标资源，FilterConfig读初始化参数",
+    "Filter接口：init(FilterConfig)创建后调一次，doFilter(request,response,chain)每次拦截都调用，destroy()销毁前调一次；没有service()",
+    "doFilter()中必须调用chain.doFilter()放行，否则请求被拦截；编码过滤器先setCharacterEncoding()再放行，表单校验不通过则不放行、转发回表单页",
+    "多个过滤器按<filter-mapping>的顺序组成过滤器链：请求按A→B进入，chain.doFilter()之后的代码在响应返回时按B→A的相反顺序执行",
+    "部署：<filter>声明名称和类，<filter-mapping>的<url-pattern>指定拦截范围（/*拦截全部请求）；Servlet 3.0可用@WebFilter(\"/*\")代替"
+  ],
+  "00898-u11-l2": [
+    "监听器是实现特定接口的类，监听ServletContext、HttpSession、ServletRequest的创建、销毁和属性变化，容器自动调用；用@WebListener或<listener>注册",
+    "ServletContextListener监听应用的启动和关闭：启动时调contextInitialized()（适合加载配置等初始化），关闭时调contextDestroyed()",
+    "ServletRequestListener：请求开始调requestInitialized()，结束调requestDestroyed()；把请求URL登记到日志就写在requestInitialized()中",
+    "ServletRequestAttributeListener监听request属性：添加调attributeAdded()，删除调attributeRemoved()，替换调attributeReplaced()",
+    "ServletContextAttributeListener（application属性）、HttpSessionAttributeListener（session属性）方法同上；替换时getValue()得旧值",
+    "HttpSessionBindingListener由存入session的对象自己实现，不需注册：setAttribute()绑定时调valueBound()，移除或session失效时调valueUnbound()"
+  ],
+  "00898-u11-l3": [
+    "chain.doFilter()之前的代码在请求到达目标资源前执行，之后的代码在目标资源处理完、返回过滤器时执行，两次取时间相减就是请求用时",
+    "doFilter()的参数是与协议无关的ServletRequest、ServletResponse，要强转成HttpServletRequest等才能用getSession()、sendRedirect()",
+    "过滤器的<init-param>在init(FilterConfig config)中用config.getInitParameter()读取，通常保存到成员变量供doFilter()使用",
+    "过滤器在Web应用启动时就创建并调用init()（只一次），不像Servlet默认等第一次请求；之后每次请求调doFilter()，应用停止时调destroy()",
+    "HttpSessionBindingListener统计在线：对象放入session时valueBound()加1，session被invalidate()或超时失效时valueUnbound()减1",
+    "监听器方法都由容器在事件发生时自动调用，不需要手动调用；contextInitialized()中存入ServletContext的属性，JSP中用application直接读到"
+  ],
+  "00898-u90-l1": [
+    "客户端与服务器端网页语言按四方面对比：执行位置（浏览器／服务器）、源代码是否可见、能否访问数据库、对服务器负担和浏览器的依赖",
+    "B/S与C/S按“各自优点＋缺点”写：C/S交互强、响应快，但每台客户机要安装升级、维护成本高；B/S只需浏览器、维护集中、跨平台，但交互较弱、服务器负担重",
+    "指令元素：先写通用格式<%@ 指令名 属性=\"值\" %>（翻译时起作用、不输出），再分写page（页面属性）、include（静态包含文件）、taglib（uri、prefix）",
+    "GET与POST必答三点：参数放在哪里（URL后／请求体）、地址栏是否可见、数据量是否受限；再补表单默认GET、上传文件必须POST、POST读参数前设编码",
+    "out缓冲区：先答内容先写入缓冲区（默认8KB），满了或页面结束才发出，提高效率；再分清flush()发出，clear()、clearBuffer()丢弃，flush后clear()抛异常",
+    "Cookie与session：区别按存放位置、安全性、容量与数据类型、有效期四点写；联系是session ID通常存在名为JSESSIONID的Cookie中，禁用Cookie时用URL重写"
+  ],
+  "00898-u90-l2": [
+    "JavaBean条件记三条：public类、public无参构造方法、private属性加public的getXxx()/setXxx()；好处围绕“逻辑与页面分离”和“可重用、便于分工维护”写",
+    "JSP、Servlet、JavaBean：先写各自作用（视图、控制器、模型），再点出JSP本质是Servlet，最后写协作：Servlet收请求→调JavaBean→结果存request→转发JSP",
+    "数据流分类：按流向分输入流和输出流；按数据单位分字节流（InputStream、OutputStream）和字符流（Reader、Writer），都在java.io包，出错抛IOException",
+    "JDBC六步按序写出方法：Class.forName()→DriverManager.getConnection()→createStatement()→executeXxx()→rs.next()取值→依次close()",
+    "Statement执行方法：executeQuery()用于SELECT，返回ResultSet；executeUpdate()用于增删改，返回行数（DDL返回0）；execute()执行任意SQL，返回boolean",
+    "ServletConfig与ServletContext：先写共同点（javax.servlet包、容器创建），再写前者每个Servlet一个、读<init-param>，后者每个应用一个、读<context-param>、共享数据"
+  ],
+  "00898-u91-l1": [
+    "JSP表单题骨架：page指令→设请求编码→getParameter()判null（首次打开为null）→parseXxx()转换，捕获NumberFormatException→处理输出",
+    "登录：用\"admin\".equals(user)防空指针；成功后session.setAttribute()存用户名，setMaxInactiveInterval()参数以秒计，再sendRedirect()",
+    "check.jsp：getAttribute(\"user\")为null就sendRedirect(\"login.jsp\")并return；受保护页面用<%@ include file=\"check.jsp\" %>静态包含",
+    "访客计数：“是否已计数”放session（每人一份），总数放application（所有人共享），读改写总数放进synchronized (application)块",
+    "记住用户名：勾选时创建Cookie并setMaxAge(天数*24*60*60)，未勾选时setMaxAge(0)删除，都要addCookie()；登录页读出Cookie填入输入框的value",
+    "登录成功跳转用sendRedirect()：地址栏显示新页面，刷新不会重复提交表单；<jsp:forward>地址栏不变，刷新会再次提交"
+  ],
+  "00898-u91-l2": [
+    "只读属性只写getXxx()、不写setXxx()，也不需要同名成员变量：<jsp:getProperty>调用的就是getXxx()，setXxx()只供<jsp:setProperty>使用",
+    "Bean处理表单：public类、无参构造方法、private属性加get/set；JSP先设请求编码，再useBean、setProperty property=\"*\"、getProperty输出",
+    "复制文本：先exists()；BufferedReader逐行readLine()到null，BufferedWriter每行write()后newLine()（FileWriter不加true即覆盖），最后关闭两个流",
+    "PreparedStatement插入：INSERT语句每个值写一个?，按序号setString()、setInt()（数字先parseInt()），executeUpdate()返回行数，finally中关闭",
+    "模糊查询：SQL写sname LIKE ?，通配符放进参数setString(1, \"%\"+key+\"%\")；写成LIKE '%?%'时引号里的?不是占位符",
+    "查询显示：executeQuery()得ResultSet，表头写在循环外，while (rs.next())逐行输出<tr>并计数，计数为0时显示“没有找到”"
+  ],
+  "00898-u91-l3": [
+    "PreparedStatement修改：UPDATE … SET 列=? WHERE 条件=?，按?顺序setXxx()；executeUpdate()返回0说明没有匹配记录（如学号不存在）；删除换成DELETE",
+    "LoginServlet继承HttpServlet、重写doPost()：先设编码再取参数；成功则存入session后sendRedirect()，失败则把提示存入request后forward()回登录页",
+    "要把request属性带到下一页必须用getRequestDispatcher(\"/login.jsp\").forward()转发；重定向是新请求，属性会丢失；request没有setParameter()方法",
+    "编码过滤器：在init(FilterConfig)里用getInitParameter(\"encoding\")读编码（null取UTF-8），doFilter()中设编码后chain.doFilter()放行",
+    "在线人数：实现HttpSessionListener并加@WebListener，sessionCreated()加1、sessionDestroyed()减1，人数存application属性，修改时加synchronized",
+    "web.xml：<servlet>＋<servlet-mapping>配Servlet，<filter>（可含<init-param>）＋<filter-mapping>配过滤器，靠同一个name关联<url-pattern>"
+  ]
+}

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import type { Lesson, Question } from "../data/types";
 import { courseByCode } from "../data/program";
 import { checkFill, optionOrder } from "../lib/answer";
+import type { BriefCard } from "../lib/brief";
 import { coursePace, daysSavedByLesson } from "../lib/pace";
 import { sounds } from "../lib/sound";
 import { nextCard, type CardRec, type Result } from "../lib/srs";
@@ -10,7 +11,9 @@ import { useStore } from "../store";
 
 export type QuizSpec =
   | { mode: "lesson"; course: string; lesson: Lesson }
-  | { mode: "review"; title: string; questions: Question[] };
+  | { mode: "review"; title: string; questions: Question[] }
+  /** 速览：不扣体力、不计入任何学习记录；cards 的键是题目下标，答这一题前先看讲解卡 */
+  | { mode: "brief"; title: string; questions: Question[]; cards: Record<number, BriefCard> };
 
 interface Item {
   q: Question;
@@ -18,7 +21,7 @@ interface Item {
   order: number[];
 }
 
-type Phase = "answer" | "feedback" | "reveal" | "noHearts" | "done";
+type Phase = "card" | "answer" | "feedback" | "reveal" | "noHearts" | "done";
 
 const LETTERS = "ABCDE";
 const TYPE_LABEL: Record<Question["type"], string> = { single: "单项选择", multi: "多项选择", judge: "判断改错", fill: "填空", short: "" };
@@ -38,9 +41,12 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
   const { state, update } = useStore();
   const initial = useMemo(() => (spec.mode === "lesson" ? spec.lesson.questions : spec.questions).map((q) => makeItem(q)), [spec]);
   const heartsOn = spec.mode === "lesson" && state.settings.hearts;
+  const brief = spec.mode === "brief";
+  /** 速览时第 i 题前面的讲解卡 */
+  const cardAt = (i: number) => (spec.mode === "brief" ? spec.cards[i] : undefined);
   const [queue, setQueue] = useState<Item[]>(initial);
   const [pos, setPos] = useState(0);
-  const [phase, setPhase] = useState<Phase>(() => (heartsOn && state.hearts <= 0 ? "noHearts" : "answer"));
+  const [phase, setPhase] = useState<Phase>(() => (heartsOn && state.hearts <= 0 ? "noHearts" : cardAt(0) ? "card" : "answer"));
   const [picked, setPicked] = useState<number | boolean | number[] | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -73,12 +79,15 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
     if (r === "right") t.right++;
     cardBefore.current = state.cards[q.id];
     heartsAfter.current = heartsOn && r === "wrong" ? Math.max(0, state.hearts - 1) : state.hearts;
-    update((d) => {
-      if (first) gradeQuestion(d, q.id, r);
-      if (r === "wrong" && spec.mode === "lesson") spendHeart(d);
-      if (r === "right" && spec.mode === "review") gainHeart(d);
-    });
-    if (r !== "right" && !item.retry && q.type !== "short") setQueue((qq) => [...qq, makeItem(q, true)]);
+    // 速览不计入任何学习记录：不评分、不扣体力，答错也不再出一次
+    if (!brief) {
+      update((d) => {
+        if (first) gradeQuestion(d, q.id, r);
+        if (r === "wrong" && spec.mode === "lesson") spendHeart(d);
+        if (r === "right" && spec.mode === "review") gainHeart(d);
+      });
+      if (r !== "right" && !item.retry && q.type !== "short") setQueue((qq) => [...qq, makeItem(q, true)]);
+    }
     setCombo((c) => (r === "right" ? c + 1 : 0));
     if (r === "right") sounds.right();
     else if (r === "wrong") sounds.wrong();
@@ -101,10 +110,11 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
   function overrideRight() {
     const firstAttempt = !item.retry;
     if (heartsOn) heartsAfter.current = Math.min(HEART_MAX, heartsAfter.current + 1);
-    update((d) => {
-      if (firstAttempt) d.cards[q.id] = nextCard(cardBefore.current, "right", new Date());
-      if (spec.mode === "lesson" && d.settings.hearts) d.hearts = Math.min(HEART_MAX, d.hearts + 1);
-    });
+    if (!brief)
+      update((d) => {
+        if (firstAttempt) d.cards[q.id] = nextCard(cardBefore.current, "right", new Date());
+        if (spec.mode === "lesson" && d.settings.hearts) d.hearts = Math.min(HEART_MAX, d.hearts + 1);
+      });
     if (firstAttempt) {
       tally.current.firstRight++;
       setQueue((qq) => {
@@ -133,7 +143,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
       return;
     }
     setPos(pos + 1);
-    setPhase("answer");
+    setPhase(cardAt(pos + 1) ? "card" : "answer");
     setPicked(null);
     setText("");
     setResult(null);
@@ -145,7 +155,10 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
     // 最后一题的作答可能还没合并进 state，所以真正的修改走 update；结算页数字在副本上预演
     const preview = structuredClone(state);
     let s: Summary;
-    if (spec.mode === "lesson") {
+    if (spec.mode === "brief") {
+      // 速览不写入任何记录；正确率只算客观题（主观题不自评），没有客观题时记 -1
+      s = { xp: 0, accuracy: t.firstTotal ? accuracy : -1, streak: state.streak, streakUp: false, saved: 0, answered: queue.length };
+    } else if (spec.mode === "lesson") {
       const before = coursePace(state, spec.course);
       const xp = 10 + t.firstRight + (accuracy === 1 ? 5 : 0);
       const input = { lessonId: spec.lesson.id, course: spec.course, accuracy, xp };
@@ -165,7 +178,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
   }
 
   function exit() {
-    if (phase === "done" || pos === 0 || window.confirm("现在退出，这一课不算完成（已答的题会记入复习）。确定退出吗？")) onExit();
+    if (brief || phase === "done" || pos === 0 || window.confirm("现在退出，这一课不算完成（已答的题会记入复习）。确定退出吗？")) onExit();
   }
 
   function flag() {
@@ -175,7 +188,8 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
     flash("已标记“题有问题”，以后先跳过这题");
   }
 
-  if (phase === "done" && summary) return <ResultView spec={spec} s={summary} onDone={() => onExit()} />;
+  if (phase === "done" && summary)
+    return spec.mode === "brief" ? <BriefDone spec={spec} s={summary} onDone={() => onExit()} /> : <ResultView spec={spec} s={summary} onDone={() => onExit()} />;
   if (phase === "noHearts")
     return (
       <div className="quiz center-col">
@@ -188,9 +202,32 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
     );
 
   const total = queue.length;
-  const progress = (pos + (phase === "answer" ? 0 : 1)) / total;
+  const progress = (pos + (phase === "answer" || phase === "card" ? 0 : 1)) / total;
   const title = spec.mode === "lesson" ? spec.lesson.title : spec.title;
   const course = courseByCode(q.id.split("-")[0]);
+  const card = phase === "card" ? cardAt(pos) : undefined;
+
+  if (card)
+    return (
+      <div className="quiz">
+        <div className="lhead">
+          <button className="x" onClick={exit} aria-label="退出">✕</button>
+          <div className="prog"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+          <span className="chip brief">⏩ 速览</span>
+        </div>
+        <div className="qwrap">
+          <div className="qtype">知识讲解<span className="qmeta">{title}</span></div>
+          <div className="brief-card">
+            <h3>{card.title}</h3>
+            <ul>{card.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
+            {card.source === "auto" && <div className="muted small">要点摘自这一课题目的解析</div>}
+          </div>
+        </div>
+        <div className="foot">
+          <button className="btn" onClick={() => setPhase("answer")}>开始答题</button>
+        </div>
+      </div>
+    );
 
   return (
     <div className="quiz">
@@ -198,13 +235,14 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
         <button className="x" onClick={exit} aria-label="退出">✕</button>
         <div className="prog"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
         {heartsOn && <span className="chip heart">❤️ {state.hearts}</span>}
+        {brief && <span className="chip brief">⏩ 速览</span>}
       </div>
       <div className="combo" style={{ opacity: combo >= 3 ? 1 : 0 }}>🔥 连对 {combo} 题</div>
       <div className="qwrap">
         <div className="qtype">
           {q.type === "short" ? q.form : TYPE_LABEL[q.type]}
           {item.retry && " · 再来一次"}
-          <span className="qmeta">{spec.mode === "review" ? `${course?.short ?? ""} · ` : ""}{title}</span>
+          <span className="qmeta">{spec.mode !== "lesson" ? `${course?.short ?? ""} · ` : ""}{title}</span>
         </div>
         {q.passage && <div className="passage">{q.passage}</div>}
         <div className="qtext">{q.stem}</div>
@@ -311,9 +349,15 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
           <button className="btn" disabled={q.type === "fill" ? !text.trim() : q.type === "multi" ? !(Array.isArray(picked) && picked.length > 0) : picked === null} onClick={check}>检 查</button>
         )}
         {phase === "answer" && q.type === "short" && (
-          <button className="btn" onClick={() => setPhase("reveal")}>想好了，看要点</button>
+          <button className="btn" onClick={() => setPhase("reveal")}>{brief ? "看要点" : "想好了，看要点"}</button>
         )}
-        {phase === "reveal" && (
+        {phase === "reveal" && brief && (
+          <div className="rate">
+            <button className="btn" onClick={() => next()}>继 续</button>
+            <button className="link" onClick={flag}>题有问题</button>
+          </div>
+        )}
+        {phase === "reveal" && !brief && (
           <div className="rate">
             <div className="muted small">对照要点，你能答出多少？</div>
             <div className="rate-row">
@@ -355,6 +399,24 @@ function ResultView({ spec, s, onDone }: { spec: QuizSpec; s: Summary; onDone: (
         )}
       </div>
       <button className="btn" onClick={onDone}>继 续</button>
+    </div>
+  );
+}
+
+/** 速览结束页：不显示经验值，提示没有计入学习记录 */
+function BriefDone({ spec, s, onDone }: { spec: Extract<QuizSpec, { mode: "brief" }>; s: Summary; onDone: () => void }) {
+  return (
+    <div className="quiz done-wrap">
+      <div className="big-emoji pop">📚</div>
+      <h2>速览完成！</h2>
+      <p className="muted">{spec.title}</p>
+      <div className="stats">
+        <div className="stat"><div className="n acc">{Object.keys(spec.cards).length}</div><div className="l">讲解卡</div></div>
+        <div className="stat"><div className="n ok">{s.accuracy < 0 ? "—" : `${Math.round(s.accuracy * 100)}%`}</div><div className="l">客观题正确率</div></div>
+        <div className="stat"><div className="n xp">{s.answered}</div><div className="l">看过的题</div></div>
+      </div>
+      <p className="muted small">速览不计入学习记录：不扣体力、不算课程完成，也不进复习。</p>
+      <button className="btn" onClick={onDone}>完 成</button>
     </div>
   );
 }

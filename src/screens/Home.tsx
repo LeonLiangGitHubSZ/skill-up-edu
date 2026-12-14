@@ -2,7 +2,7 @@ import { TopBar } from "../components/TopBar";
 import { WhatsNew } from "../components/WhatsNew";
 import { getBank } from "../data/banks";
 import { courseByCode, sessionById, SLOT_LABEL, STUDY_PLAN } from "../data/program";
-import type { Lesson } from "../data/types";
+import type { Lesson, Unit } from "../data/types";
 import { dayKey, daysBetween, shortDate } from "../lib/date";
 import { coursePace, SPRINT_DAYS, type Pace } from "../lib/pace";
 import { studyingCourses } from "../lib/plan";
@@ -13,7 +13,7 @@ const REGISTER_URL = "https://sdata.jseea.cn/tpl_front/homepage.html";
 const LEVEL_TEXT = { calm: "节奏正常", mid: "备考期", hot: "冲刺期" } as const;
 const WEEKDAY = "日一二三四五六";
 
-export function Home({ onLesson, onReview }: { onLesson: (course: string, lesson: Lesson) => void; onReview: () => void }) {
+export function Home({ onLesson, onBrief, onReview }: { onLesson: (course: string, lesson: Lesson) => void; onBrief: (unit: Unit, title: string) => void; onReview: () => void }) {
   const { state, update } = useStore();
   const code = state.settings.active;
   const course = courseByCode(code);
@@ -63,11 +63,15 @@ export function Home({ onLesson, onReview }: { onLesson: (course: string, lesson
         ) : (
           bank.units.map((u) => {
             const doneCount = u.lessons.filter((l) => state.lessons[l.id]?.times).length;
+            const unitTitle = u.unit === 0 || u.unit >= 90 ? u.title : `第 ${u.chapter ?? u.unit} 章 · ${u.title}`;
             return (
               <section key={u.unit}>
                 <div className="unit">
-                  <b>{u.unit === 0 || u.unit >= 90 ? u.title : `第 ${u.chapter ?? u.unit} 章 · ${u.title}`}</b>
-                  <span>{doneCount}/{u.lessons.length} 课</span>
+                  <b>{unitTitle}</b>
+                  <span className="unit-right">
+                    <span>{doneCount}/{u.lessons.length} 课</span>
+                    <button className="brief-btn" onClick={() => onBrief(u, unitTitle)} aria-label={`速览：${unitTitle}`}>⏩ 速览</button>
+                  </span>
                 </div>
                 <div className="nodes">
                   {u.lessons.map((l, i) => {

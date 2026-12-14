@@ -41,6 +41,7 @@ h1, h2 { margin: 0; }
 .chip.streak { color: var(--acc); margin-left: auto; }
 .chip.xp { color: var(--pri); }
 .chip.heart { color: var(--bad); }
+.chip.brief { color: var(--pri-d); font-size: 14px; font-weight: 700; }
 
 /* 紧迫感卡片 */
 .urg { margin: 0 14px; border-radius: 18px; padding: 14px 16px; color: #fff; position: relative; overflow: hidden; }
@@ -76,6 +77,9 @@ h1, h2 { margin: 0; }
 /* 路线（关卡） */
 .unit { margin: 18px 14px 4px; padding: 10px 14px; border-radius: 14px; background: var(--pri-l); color: var(--pri-d); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .unit b { font-size: 15px; }
+.unit-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.brief-btn { border: 1px solid var(--pri); background: #fff; color: var(--pri-d); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.brief-btn:active { transform: translateY(1px); }
 .nodes { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 22px 0 6px; }
 .node-row { display: flex; align-items: center; gap: 12px; width: min(270px, 74vw); }
 .node-row.rev { flex-direction: row-reverse; text-align: right; }
@@ -265,3 +269,9 @@ h1, h2 { margin: 0; }
 .multi-hint { margin: -6px 0 8px; }
 .sheet-group { display: flex; flex-direction: column; gap: 8px; }
 .sheet-group + .sheet-group { margin-top: 8px; }
+
+/* 速览模式的知识讲解卡 */
+.brief-card { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
+.brief-card h3 { margin: 0 0 10px; font-size: 18px; line-height: 1.4; }
+.brief-card ul { margin: 0 0 6px; padding-left: 20px; font-size: 15px; line-height: 1.7; }
+.brief-card li + li { margin-top: 8px; }

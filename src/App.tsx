@@ -6,6 +6,7 @@ import { MockExam } from "./screens/MockExam";
 import { Quiz, type QuizSpec } from "./screens/Quiz";
 import { Review } from "./screens/Review";
 import { RoutePlan } from "./screens/RoutePlan";
+import { buildBrief } from "./lib/brief";
 import { assemblePaper, type Paper } from "./lib/mock";
 import { dueQuestions } from "./lib/state";
 import { useStore } from "./store";
@@ -55,6 +56,10 @@ export default function App() {
       {tab === "learn" && (
         <Home
           onLesson={(course, lesson) => setQuiz({ mode: "lesson", course, lesson })}
+          onBrief={(unit, title) => {
+            const b = buildBrief(unit, state.flags);
+            if (b.questions.length) setQuiz({ mode: "brief", title, questions: b.questions, cards: b.cards });
+          }}
           onReview={() => setTab("review")}
         />
       )}
