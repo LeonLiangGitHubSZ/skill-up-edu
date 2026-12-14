@@ -1,0 +1,178 @@
+{
+  "00899-u01-l1": [
+    "端口在conf/server.xml的<Connector port=\"8080\">中改，改完重启；conf/web.xml是所有应用的默认配置，WEB-INF/web.xml只管本应用",
+    "webapps下每个子目录是一个应用，目录名即访问路径（webapps/shop→/shop），ROOT（大写）对应“/”；启动时自动部署，也可放.war包",
+    "应用目录：JSP、HTML、图片放根目录或普通子目录；WEB-INF受保护、浏览器访问不到，放web.xml、classes（类文件）、lib（JAR包）",
+    "类文件按包建目录：com.demo.A→WEB-INF/classes/com/demo/A.class；本应用的JAR放WEB-INF/lib，放Tomcat的lib则所有应用共享",
+    "命令行javac编译Servlet要-cp Tomcat的lib\\servlet-api.jar，JDK没有javax.servlet包，不加就报程序包javax.servlet不存在",
+    "地址：http://localhost:8080/应用名/页面，不写webapps，首页index.jsp可省略；日期格式yyyy-MM-dd HH:mm:ss中MM是月、mm是分"
+  ],
+  "00899-u01-l2": [
+    "<welcome-file-list>中按顺序列出<welcome-file>，访问应用目录（如/shop/）时显示第一个存在的文件",
+    "<error-page>：<error-code>404或<exception-type>异常类名指定错误，<location>指定页面（以“/”开头，如/404.jsp）",
+    "<context-param>是全应用参数，JSP中用application.getInitParameter()读；某个Servlet的<init-param>用ServletConfig读",
+    "<?xml …?>必须在web.xml最开头，前面有空行或注释就解析失败、整个应用启动不了；Tomcat 9用version=\"4.0\"；<session-timeout>以分钟计",
+    "启动报BindException: Address already in use：端口被占用（如已有Tomcat在运行），关掉它或在server.xml换端口",
+    "404多半是路径或文件名错，直接请求WEB-INF下的文件也是404；JSP里Java语法错（如漏分号）报500：Unable to compile class for JSP"
+  ],
+  "00899-u02-l1": [
+    "<form action=\"处理页\" method=\"post\">把数据放在请求体中，地址栏看不到；不写method默认GET，“参数名=值”附在URL后、地址栏可见",
+    "单选按钮同组name相同才互斥，提交选中项的value（不写value提交on）；默认选中加checked；复选框name相同、value各不相同",
+    "没勾选的复选框、没选中的单选按钮不提交，getParameter()得null，用\"yes\".equals(…)防空指针；disabled的不提交，readonly的照常提交",
+    "hidden隐藏域传用户看不到的数据（如要修改的记录编号）；<textarea name rows cols>多行输入，初始内容写在标签之间，不用value",
+    "下拉列表<select name>里写<option>，默认选中第一项，可加selected；type=\"submit\"提交、\"reset\"重置、\"password\"是密码框",
+    "上传文件：表单要method=\"post\"且enctype=\"multipart/form-data\"；页面有中文加<meta charset=\"UTF-8\">并按UTF-8保存"
+  ],
+  "00899-u03-l1": [
+    "page指令：import多个包用逗号分隔（分号报500）；pageEncoding是源文件编码，contentType的charset是响应编码，没写pageEncoding时源文件按charset读",
+    "errorPage=\"error.jsp\"指定错误页，错误页设isErrorPage=\"true\"才能用exception对象，除以0时getMessage()为“/ by zero”",
+    "方法必须定义在声明<%! %>中，是Servlet的成员方法（可递归），页面中直接调用；几个<%= %>之间的换行在浏览器中显示为空格",
+    "<%@ include file=\"…\" %>用file属性，翻译时合并代码；<jsp:include page=\"…\" />用page属性，请求时才包含执行结果",
+    "改JSP保存后刷新即可，Tomcat自动重新翻译、编译；改了Servlet、JavaBean、过滤器的.java，要重新编译成.class，再重新加载应用或重启Tomcat",
+    "表单提交给本页：首次打开时getParameter()为null，先判断再parseInt()，捕获NumberFormatException并检查数值范围"
+  ],
+  "00899-u03-l2": [
+    "<jsp:forward page=\"b.jsp\" />：先清除缓冲区中还没发出的输出，forward之后的代码不再执行，浏览器只看到b.jsp的内容",
+    "include指令翻译时把代码合并进同一个_jspService()，同名局部变量会重复定义；<jsp:include>请求时执行，各自编译，只能靠参数或request属性传数据",
+    "<jsp:include page=\"<%= p %>\" />的page可用表达式在运行时决定；include指令的file翻译时就要确定，不能用表达式；page指令没有include属性",
+    "<jsp:param>只能嵌在<jsp:include>、<jsp:forward>（或<jsp:plugin>）中，用name、value传参，目标页用getParameter()取值",
+    "传中文参数：<jsp:param>的值按request的编码处理，默认ISO-8859-1会变成问号，包含或转发前先request.setCharacterEncoding(\"UTF-8\")",
+    "每个JSP按它自己声明的编码读取，没写page指令就按ISO-8859-1读、中文乱码；被包含的页面也要用page指令声明pageEncoding=\"UTF-8\""
+  ],
+  "00899-u04-l1": [
+    "POST中文：在第一次getParameter()前调用request.setCharacterEncoding(\"UTF-8\")；Tomcat 8起GET参数默认按UTF-8解码",
+    "Tomcat 8以上再用new String(s.getBytes(\"ISO-8859-1\"),\"UTF-8\")转码，正确的中文反而成了问号，这种写法只适用于老版本",
+    "复选框用getParameterValues()得String[]，一个都没选时为null，先判断再取length；getParameter()只取第一个值",
+    "没填的文本框提交空串\"\"，参数不存在得null；parseInt()遇到\"\"、null或非数字都抛NumberFormatException（不是空指针），要try-catch",
+    "访问/bbs/u/x.jsp时，getContextPath()得应用路径/bbs，getRequestURI()得/bbs/u/x.jsp，getServletPath()得/u/x.jsp",
+    "getRemoteAddr()取客户端IP，getServerName()取服务器主机名，getLocalAddr()取服务器IP；response没有getRemoteAddr()"
+  ],
+  "00899-u04-l2": [
+    "sendRedirect()返回302和Location头，浏览器再发一次请求：地址栏变成新地址，原request的数据丢失，只能靠URL参数、session或Cookie传",
+    "sendRedirect()不会结束页面，后面的代码照样执行，要紧跟return；URL参数含中文先用URLEncoder.encode(值,\"UTF-8\")编码",
+    "自动刷新：response.setHeader(\"refresh\",\"5\")每5秒刷新本页，\"3;URL=login.html\"表示3秒后跳转，单位是秒",
+    "out.println()的换行只出现在HTML源代码中，浏览器里仍显示在同一行，换行要输出<br>；System.out.println()才输出到Tomcat控制台",
+    "setContentType(\"text/html;charset=UTF-8\")同时设类型和编码，同page指令的contentType；Servlet中须在getWriter()前调用",
+    "状态码：200成功，302重定向，404资源不存在（路径写错），405请求方法不允许（没重写doPost()却用POST），500服务器内部错误（编译出错、抛异常）"
+  ],
+  "00899-u04-l3": [
+    "getAttribute()返回Object，要强转；不存在时为null，直接n + 1会在拆箱时抛空指针异常，先判断if (n == null) n = 0;",
+    "application整个应用一个、所有用户共享（放总访问量、票数）；session每个浏览器一个（放登录用户、是否已投票、猜数字的答案和次数）",
+    "会话ID存在名为JSESSIONID的Cookie里，即session.getId()；浏览器禁用Cookie时用response.encodeURL()把它写进URL（URL重写）",
+    "session默认30分钟不活动就失效（conf/web.xml的<session-timeout>）；关浏览器只是丢了JSESSIONID，服务器端的session要等超时才销毁",
+    "注销用invalidate()销毁整个会话，再访问是新session；removeAttribute()只删一个属性，setMaxInactiveInterval(-1)表示永不超时",
+    "共享计数的读改写放进synchronized (application)块；1～100的随机整数(int) (Math.random() * 100) + 1，猜对后移除答案"
+  ],
+  "00899-u05-l1": [
+    "写：new Cookie(名, 值)→setMaxAge(秒)，7天是7 * 24 * 60 * 60→response.addCookie()；request没有addCookie()",
+    "读：request.getCookies()得数组（一个都没有时为null，先判断），遍历时getName()比名字、getValue()取值，没有按名字直接取的方法",
+    "maxAge默认-1（临时Cookie，存在浏览器内存中，关浏览器就失效），正数为保存秒数；删除：同名同path的Cookie设setMaxAge(0)再addCookie()",
+    "Tomcat 9中Cookie值含空格、逗号、分号、双引号等会抛IllegalArgumentException，带空格的时间要改存毫秒数，或先URLEncoder.encode()",
+    "会话追踪有Cookie、URL重写、隐藏表单域、session；禁用Cookie时链接地址经response.encodeURL()附上会话ID，重定向用encodeRedirectURL()",
+    "记上次访问：先读出Cookie里上次存的毫秒数，再写入本次的System.currentTimeMillis()；显示时new Date(Long.parseLong(值))后格式化"
+  ],
+  "00899-u06-l1": [
+    "JavaBean：public类（放在包中）、public无参构造方法、private属性加public的getXxx()/setXxx()；没有无参构造时useBean报500",
+    "<jsp:useBean id=\"c\" class=\"完整类名\" scope=\"…\" />先在该范围找名为c的对象，有就直接用，没有才新建；scope默认page，每次请求都新建",
+    "<jsp:setProperty property=\"*\">按表单元素的name（不是id）调用同名的setXxx()并转换类型；值为空串的参数跳过、属性保持原值，填abc等非数字报500",
+    "参数名与属性名不同时用param指定参数，如property=\"age\" param=\"nl\"；value直接给定值，param和value不能同时用",
+    "request范围的Bean只在同一次请求有效，传给下一页用<jsp:forward>；sendRedirect()、超链接、refresh都是新请求，目标页只能新建空对象",
+    "只读属性只写getXxx()（如在getBmi()中计算），不需要同名成员变量，<jsp:getProperty>调用的就是它；保留1位小数Math.round(v * 10) / 10.0"
+  ],
+  "00899-u07-l1": [
+    "new File(\"a.txt\")的相对路径相对JVM工作目录（通常是启动Tomcat的目录），与JSP位置无关；应用里的文件用application.getRealPath()转绝对路径",
+    "new FileWriter(f, true)追加，只给文件就清空重写；写完要close()，否则内容可能还在缓冲区；BufferedWriter用write()写、newLine()换行",
+    "readLine()每次读一行（不含换行符），到末尾返回null、不抛异常：while ((line = br.readLine()) != null)；最后一行没有换行符也算一行",
+    "mkdirs()连同不存在的上级目录一起建，mkdir()只建一级（上级不存在返回false）；delete()只删文件或空目录，删不了返回false、不抛异常",
+    "FileWriter、FileReader用平台默认编码（中文Windows下JDK 17及以前是GBK），要指定UTF-8就用OutputStreamWriter、InputStreamReader",
+    "下载：响应头Content-Disposition设为attachment;filename=文件名就弹出保存框（中文名先URLEncoder编码），再把文件写进getOutputStream()"
+  ],
+  "00899-u08-l1": [
+    "JDBC六步：加载驱动→建立连接→创建语句对象→执行SQL→while (rs.next())处理结果→按ResultSet、Statement、Connection的顺序关闭",
+    "驱动类名：8.x推荐com.mysql.cj.jdbc.Driver，旧名com.mysql.jdbc.Driver也能用（提示已过时）；URL写jdbc:mysql://主机:3306/库名",
+    "测试连接时：ClassNotFoundException→JAR没放进WEB-INF/lib或类名错；Access denied→用户名或密码错；Unknown database→库名错",
+    "ResultSet光标开始在第一行之前，先next()（返回true）才能取值，否则报Before start of result set；getXxx()按列名或序号（从1开始）取",
+    "查询显示：参数为null或空串时用默认值，否则parseInt()；表头写在循环外，<% while (rs.next()) { %>与<% } %>之间的<tr>每条记录输出一行",
+    "java.util和java.sql都有Date，两个包都用*导入后写Date会报类型不明确，要写全名java.util.Date或只导入用到的类"
+  ],
+  "00899-u08-l2": [
+    "executeUpdate()执行INSERT、UPDATE、DELETE，返回受影响行数，没有匹配记录时返回0、不抛异常；executeQuery()只用于SELECT，返回ResultSet",
+    "每个?都要setXxx(序号, 值)，序号从1开始、按?出现的顺序，漏一个报No value specified for parameter n；省略列名时VALUES要按列顺序给全",
+    "SQL注入：拼接SQL时密码填' OR '1'='1会使条件恒真、绕过密码；PreparedStatement用?占位、setString()赋值，输入只被当作普通字符串",
+    "主键重复抛SQLIntegrityConstraintViolationException（Duplicate entry…），单独catch它提示“学号已存在”，写在catch SQLException前",
+    "添加前先设请求编码，年龄先parseInt()（捕获NumberFormatException）再连库；中文入库乱码就查请求编码和URL中的characterEncoding=UTF-8",
+    "删除链接写<a href=\"delete.jsp?sno=<%= sno %>\">；删除后sendRedirect(\"list.jsp\")，刷新不会重复删除；返回0时提示“没有这个学生”"
+  ],
+  "00899-u08-l3": [
+    "Communications link failure：MySQL没启动或主机端口错；No suitable driver found：URL前缀写错，或Tomcat中没先Class.forName()",
+    "5.1.45及更早的驱动连MySQL 8报无法加载caching_sha2_password，要换8.x驱动；5.1的JAR里没有com.mysql.cj.jdbc.Driver，只改类名会找不到类",
+    "事务：setAutoCommit(false)后多条语句同属一个事务，全部成功commit()，出错在catch中rollback()全部撤销（表须InnoDB）；不关自动提交则每条执行完就已提交",
+    "连接池：lookup(\"java:comp/env/jdbc/school\")得到DataSource，再getConnection()取连接；用完close()只是还回池中，不真正断开",
+    "修改分两步：edit.jsp按学号查出原值，用value=\"<%= … %>\"回填，学号放隐藏域（主键不改），按性别给单选按钮输出checked；update.jsp再保存",
+    "UPDATE … SET sname = ?, sex = ?, age = ? WHERE sno = ?：?统一按出现顺序编号（学号是第4个）；拼接SQL的两段之间要留空格，否则语法错误"
+  ],
+  "00899-u09-l1": [
+    "继承HttpServlet，重写doGet()/doPost()（throws ServletException, IOException）；地址栏和超链接是GET，post表单才进doPost()",
+    "<servlet>与<servlet-mapping>靠同名<servlet-name>关联，<servlet-class>写完整类名；也可在类上写@WebServlet(\"/x\")",
+    "应用启动失败（访问什么都404）的两种配置错：url-pattern没以“/”开头（应写/login、/admin/*或*.do）；同一路径映射到两个Servlet（如注解和web.xml重复）",
+    "action=\"login\"相对当前页面所在目录；以“/”开头从服务器根目录算，action=\"/login\"少了应用名而404，要写/shop/login或拼getContextPath()",
+    "先resp.setContentType(\"text/html;charset=UTF-8\")，再getWriter()；顺序反了编码已经确定，中文显示成问号",
+    "没配<load-on-startup>时第一次请求才实例化并调init()（只一次），以后每次请求调service()；配正整数则应用启动时初始化；应用停止时调destroy()"
+  ],
+  "00899-u09-l2": [
+    "转发req.getRequestDispatcher(地址).forward(req, resp)是同一次请求，request属性带得过去；重定向是新请求，属性取到null",
+    "getRequestDispatcher(\"/x.jsp\")中“/”是应用根目录；sendRedirect(\"/x.jsp\")中“/”是服务器根目录，少了应用名会404，要加getContextPath()",
+    "相对地址按当前请求路径算：映射在/admin/login的Servlet重定向到\"admin.jsp\"会变成/应用名/admin/admin.jsp，应加getContextPath()",
+    "<init-param>用getInitParameter()读（无参init()中可直接调）；全应用的<context-param>用getServletContext().getInitParameter()",
+    "Servlet中getServletContext()就是JSP的application，属性两边共享；getSession(false)没有会话时返回null，getSession()则新建",
+    "MVC：Servlet是控制器（收请求、调模型、选视图），JavaBean是模型，JSP是视图；数据存request后转发，JSP用useBean scope=\"request\"取同名对象"
+  ],
+  "00899-u10-l1": [
+    "Filter三个方法：init(FilterConfig)在应用启动时调一次（Servlet默认等第一次请求），doFilter()每个匹配的请求调一次，destroy()在应用停止时调",
+    "doFilter()中必须调chain.doFilter(req, resp)放行，否则到不了目标页；它之前的代码在目标执行前运行，之后的代码在目标执行完后运行",
+    "多个过滤器按web.xml中<filter-mapping>的先后组成链：请求按F1→F2→目标进入，chain.doFilter()之后的代码按F2→F1的相反顺序执行",
+    "doFilter()的参数是ServletRequest，没有getSession()（编译出错），要先强转为HttpServletRequest；sendRedirect()也要把response强转",
+    "/admin/*只拦以/admin/开头的路径（不拦/admin.jsp）；拦/*的登录检查要放行login.jsp、登录Servlet和CSS等，否则“重定向的次数过多”",
+    "登录过滤器@WebFilter(\"/*\")：getSession(false)非null且有user才放行；getServletPath()是登录页等也放行，其余重定向到登录页（加getContextPath()）"
+  ],
+  "00899-u10-l2": [
+    "注册：类上加@WebListener，或web.xml写<listener><listener-class>完整类名</listener-class></listener>，不配名字和映射路径",
+    "ServletContextListener：应用启动调contextInitialized()（先于任何请求，可读配置、恢复计数），停止调contextDestroyed()，直接杀进程不会调",
+    "HttpSessionListener：会话创建调sessionCreated()，超时或invalidate()时调sessionDestroyed()（在线人数减1）；直接关浏览器要等超时才触发",
+    "HttpSessionAttributeListener：属性首次存入调attributeAdded()，同名再存调attributeReplaced()，移除调attributeRemoved()",
+    "ServletRequestListener：每个请求（含图片、CSS）都触发requestInitialized()，e.getServletRequest()强转成HttpServletRequest才能取URI",
+    "写访问日志：getRealPath(\"/WEB-INF/access.log\")得路径，用FileOutputStream(path, true)追加、指定UTF-8，写文件加synchronized"
+  ],
+  "00899-u90-l1": [
+    "步骤：建表和UserDao→login.jsp→LoginServlet→LoginFilter→logout.jsp；main.jsp从session取姓名、从application取在线人数",
+    "建库指定DEFAULT CHARSET utf8mb4才能存中文；username主键、password NOT NULL；check()用两个?查询，查到返回姓名，否则null",
+    "LoginServlet：失败把msg存request，forward回/login.jsp（重定向会丢msg）；成功把user、realname存session，再重定向到user/main.jsp",
+    "记住用户名：勾选就让Cookie uname存7天，未勾选（参数为null）就setMaxAge(0)，都要addCookie()；login.jsp遍历Cookie回填用户名并勾上复选框",
+    "检查：过滤器只拦/user/*，不会拦到登录页；登录页地址作为<init-param>在init()里读；user/下页面的链接和重定向都加getContextPath()",
+    "注销先invalidate()再重定向；HttpSessionAttributeListener统计在线：user属性加入加1、删除减1（超时也会删），改application加synchronized"
+  ],
+  "00899-u90-l2": [
+    "步骤：建message表→写Message、MessageDao两个JavaBean→EncodingFilter统一编码→post.jsp发表→add.jsp接收保存→list.jsp显示",
+    "建表：id INT AUTO_INCREMENT PRIMARY KEY，插入时id给NULL自动编号，时间用NOW()；Message的属性名与表单name一致，posttime由程序填",
+    "MessageDao：add()用?占位插入；findAll()按id DESC查询，逐行new Message()并setXxx()放进List，DATETIME列用getTimestamp()取",
+    "检查：useBean＋setProperty property=\"*\"会跳过空串参数，没填的姓名是null，判空要兼顾null和空串；add.jsp保存后重定向到list.jsp",
+    "list.jsp：<%! %>中声明转义方法，先换&再换<、>，换行换成<br>；时间用SimpleDateFormat(\"yyyy-MM-dd HH:mm\")，没有留言显示“暂无留言”",
+    "编码过滤器拦/*：init()读encoding参数（null取UTF-8），doFilter()里请求、响应都setCharacterEncoding()后放行，不要setContentType()"
+  ],
+  "00899-u90-l3": [
+    "步骤：建表→Student（模型）、DBUtil→ListServlet（控制器）查询，转发list.jsp（视图）→add.jsp提交，CheckFilter校验，AddServlet插入后重定向回list",
+    "Student：private属性加public的get/set，不写构造方法就自动有public无参构造；DBUtil.getConnection()写成public static",
+    "ListServlet：key为null取空串，SQL写sname LIKE ?，参数\"%\" + key + \"%\"（不能写'%?%'）；结果封装成List存request再forward",
+    "检查：list.jsp不访问数据库，list为null（直接打开）就sendRedirect(\"list\")并return，否则循环输出表格；add.jsp中msg为null时输出空串",
+    "AddServlet：成功后重定向到list，刷新不会重复插入；主键重复时捕获SQLIntegrityConstraintViolationException，把msg存request转发回add.jsp",
+    "CheckFilter先读参数，所以要先设编码（到Servlet再设已晚，“男”乱码后插不进CHAR(2)）；依次查学号7位数字、姓名非空、年龄15～60，有错forward回add.jsp"
+  ],
+  "00899-u90-l4": [
+    "步骤：建goods表和DBUtil→CartItem（一项）、Cart（购物车）两个JavaBean→goods.jsp加入购物车→cart.jsp查看、删除→checkout.jsp用事务结算",
+    "CartItem的只读属性subtotal只写getSubtotal()（price * qty）；放进session的Bean实现Serializable，Tomcat正常关闭时才能保存session",
+    "Cart：LinkedHashMap<Integer, CartItem>以商品编号为键、保持加入顺序；add()先get(id)，没有就put()，有就只加数量；getTotal()累加各项小计",
+    "各页<jsp:useBean id=\"cart\" class=\"com.bean.Cart\" scope=\"session\" />须完全一致；goods.jsp带add=编号时查出商品，以数量1加入购物车",
+    "检查：cart.jsp有del参数先remove()，为空就提示并return；金额用String.format(\"%.2f\", …)，double直接输出是13.0这种形式",
+    "结算：关自动提交，逐项UPDATE … SET stock = stock - ? WHERE id = ? AND stock >= ?，返回0即库存不足→rollback()，全成功才commit()并清空"
+  ]
+}

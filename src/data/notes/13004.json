@@ -1,0 +1,162 @@
+{
+  "13004-u01-l1": [
+    "定义 typedef struct { int data[MAXSIZE]; int length; } SeqList;，第 i 个元素在 data[i-1]",
+    "插入：i < 1 || i > L->length + 1（可插在表尾之后）或表满时返回 0，否则后移、存入、length 加 1；测空表、i = 0、表满",
+    "后移写法 for (j = L->length - 1; j >= i - 1; j--) L->data[j + 1] = L->data[j];，从前往后移会覆盖还没移动的元素",
+    "删除：上界是 length（删位置 n+1 要报错）；j 从 i 到 length-1 做 L->data[j - 1] = L->data[j];，最后 L->length--;",
+    "按值查找 while (i < L->length && L->data[i] != x) i++;，找到返回 i + 1，否则返回 0；i < L->length 要写在前面",
+    "易错：形参写成 SeqList L 改的是副本，要用 SeqList *L；C89 不许在 for 括号里定义变量，定义放到函数开头最保险"
+  ],
+  "13004-u01-l2": [
+    "结点定义 typedef struct LNode { int data; struct LNode *next; } LNode, *LinkList;",
+    "申请结点 p = (LNode *)malloc(sizeof(LNode));，写成 sizeof(LinkList) 只分配了一个指针的大小，写 next 就越界",
+    "建表：(*L)->next = NULL; 的括号不能省（-> 比 * 优先）；尾插 r->next = p; r = p;，读完必须 r->next = NULL;",
+    "插入第 i 个：p 走到第 i-1 个结点（头结点算第 0 个），再 s->next = p->next; p->next = s;，两句颠倒原后继就丢了",
+    "删除所有 x：p 指前驱，相等时 q = p->next; p->next = q->next; free(q); 且 p 不动，否则才后移；测连续的 x、全是 x、空表",
+    "销毁 while (L != NULL) { p = L->next; free(L); L = p; }，先记后继再释放，free 之后不能再访问那个结点"
+  ],
+  "13004-u01-l3": [
+    "顺序表逆置：for (i = 0; i < n / 2; i++) 交换 a[i] 与 a[n - 1 - i]；循环到 n 会换回原位，n 为奇数时中间元素不动",
+    "单链表逆置（pre = NULL 起）：q = p->next; p->next = pre; pre = p; p = q;，最后 L->next = pre;；不先存后继，后面全丢",
+    "头插法逆置：p = L->next; L->next = NULL; 后同样先存后继，再 p->next = L->next; L->next = p;；输出从 L->next 开始",
+    "顺序表合并：while (i < m && j < n) 取较小者放入 c，之后 while (i < m)、while (j < n) 复制剩余，最多执行一个",
+    "递增合并：不申请新结点，较小的结点链到尾指针 r 后，相等先取 La（用 <=）；一表取完 r->next = (pa != NULL) ? pa : pb;",
+    "递减合并用头插法，剩下的结点也要逐个头插，整段挂上仍是递增；用完释放 Lb 头结点；逆置测空表、单个结点，合并测一表空、两表空、有相等元素"
+  ],
+  "13004-u02-l1": [
+    "顺序栈 top 初值 -1：进栈 S->data[++S->top] = x;，出栈 x = S->data[S->top--];，栈空 top == -1",
+    "top 初值 0（指向栈顶的下一个位置）：进栈 S->data[S->top++] = x;，出栈 x = S->data[--S->top];，栈空 top == 0",
+    "链栈不带头结点，栈顶即表头：进栈 s->next = top; top = s;，出栈先记 p = top->next;、取出数据，再 free(top); top = p;",
+    "易错：void Push(SNode *top, int x) 改的只是形参 top；要返回新栈顶 top = Push(top, x);，或形参写 SNode **top、传 &top",
+    "进制转换：do { Push(&S, n % d); n /= d; } while (n > 0); 再出栈到空；用 while 先判断时，输入 0 什么都不输出",
+    "十六进制位 putchar(\"0123456789ABCDEF\"[r]);，r + '0' 只对 0～9 对；链栈 top == NULL 为空，出栈和结束前都要 free"
+  ],
+  "13004-u02-l2": [
+    "循环队列 typedef struct { int data[MAXSIZE]; int front, rear; } SqQueue;，rear 指队尾元素的下一位置",
+    "队空 front == rear，队满 (Q->rear + 1) % MAXSIZE == Q->front（少用一个单元）；另设计数变量 count 就能用满",
+    "入队判满后 Q->data[Q->rear] = x; Q->rear = (Q->rear + 1) % MAXSIZE;，出队判空后取 data[front]，front 也加 1 取余",
+    "长度 (Q->rear - Q->front + MAXSIZE) % MAXSIZE；C 的 % 结果与被除数同号，rear 绕到 front 前时不加 MAXSIZE 得负数",
+    "易错：int *p; DeQueue(&Q, p); 的 p 是野指针，要定义 int x; 传 &x；gcc -Wall 提示 ‘p’ is used uninitialized",
+    "报数出列：前 m-1 人出队再入队，第 m 人出队输出，MAXSIZE 不小于 n+1；测试数据要多到 rear 绕回 0，否则漏了取余也看不出"
+  ],
+  "13004-u02-l3": [
+    "读含空格的一行用 fgets(s, sizeof(s), stdin)，行尾的 '\\n' 也会存进 s；scanf 的 %s 遇空格就停，gets 已被 C11 删除",
+    "括号匹配：左括号进栈；右括号遇栈空或栈顶不配对就失败，否则出栈；扫描完栈空才配对",
+    "三种失败都要测：右括号多（栈已空）、类型不配（如 [(])）、左括号多（扫描完栈不空）；输出用 YES、NO 避免中文乱码",
+    "后缀求值：数字 c - '0' 进栈；遇运算符先弹出的 a 是右运算数，后弹出的 b 是左运算数，b - a、b / a 的结果进栈",
+    "测试要有减法和除法，加法、乘法写反看不出来；逐个读字符用 int c;，才能和 EOF 正确比较",
+    "中缀转后缀：运算数直接输出；( 进栈，) 弹到 ( 为止；运算符先弹出栈顶优先级 >= 它的再进栈（( 算 0 级不会被弹）；最后弹空栈"
+  ],
+  "13004-u03-l1": [
+    "char s[] = \"data\"; 占 5 个字节（含 '\\0'），strlen(s) 为 4；定长数组存串，长度至少比串长多 1",
+    "BF（下标从 0）：相等 i、j 都加 1，失配 i = i - j + 1; j = 0;；j == m 时成功，位置（从 1 计）i - m + 1，找不到返回 0",
+    "KMP：if (j == -1 || s[i] == t[j]) { i++; j++; } else j = next[j];，i 不回退；j 为 -1 时 i、j 各加 1",
+    "next（下标从 0）：next[0] = -1，next[j] 是 t[0..j-1] 最长相等前后缀（不含自身）的长度；从 1 起的约定各值加 1",
+    "求 next：if (k == -1 || t[j] == t[k]) { j++; k++; next[j] = k; } else k = next[k];，循环条件 j < m - 1",
+    "易错：strlen 返回无符号数，j 为 -1 时 j < strlen(t) 为假，先存进 int 变量；先打印 next 核对，再测模式串更长、找不到"
+  ],
+  "13004-u04-l1": [
+    "结点 typedef struct BiTNode { char data; struct BiTNode *lchild, *rchild; } BiTNode, *BiTree;",
+    "建树：读到 # 返回 NULL，否则按 sizeof(BiTNode) 申请结点，再 T->lchild = Create(); T->rchild = Create();，颠倒得镜像",
+    "n 个结点的扩展先序序列有 2n+1 个字符（n+1 个 #），少了 # 会停下等输入；%c 不跳过空白，字符间别加空格，或用 scanf(\" %c\", &ch)",
+    "三种遍历只差访问根的时机：先序在两次递归前，中序在中间，后序在最后；第二次递归写成 lchild，右子树永远访问不到",
+    "结点数 return Num(T->lchild) + Num(T->rchild) + 1;，漏了 + 1 恒为 0；全局计数变量 n0 每次统计前要清零",
+    "求高度先 hl = Depth(T->lchild); hr = Depth(T->rchild); 再取较大者加 1，在 ?: 里重复调用结果对但极慢；要测只输入 # 的空树"
+  ],
+  "13004-u04-l2": [
+    "栈里存结点指针 BiTNode *st[100];（或 BiTree st[100];），出栈后才找得到孩子；只存 char 数据就找不到了",
+    "非递归中序 while (p != NULL || top != -1)：p 不空就进栈、走左孩子，空了就出栈访问、走右孩子；只判栈不空，开头就进不了循环",
+    "非递归先序：把访问移到进栈之前；若用栈直接写，出栈访问后先让右孩子进栈、再让左孩子进栈，反了就成了根、右、左",
+    "层次遍历：根不空先入队；出队访问，再依次把非空的左孩子、右孩子入队；空指针入队后访问 p->data 会出错",
+    "手算层次序列：先由扩展先序序列还原出每个结点的左右孩子，再按层从上到下、每层从左到右写",
+    "每个结点只入队一次，用数组 Q[rear++] = p;、p = Q[front++]; 就够；测空树、单支树（如 A#B#C##）和满二叉树"
+  ],
+  "13004-u05-l1": [
+    "结点 typedef struct { int weight, parent, lchild, rchild; } HTNode;，n 个叶子共 2n-1 个结点，0 号单元不用时开 2n 个",
+    "0 号单元不用时 parent、孩子为 0 表示没有；从下标 0 存时 0 是有效下标，要初始化为 -1；HT 定义成全局数组，成员初值都是 0",
+    "构造：叶子放 HT[1..n]，新结点放 HT[n+1..2n-1]；每次在已有结点中选 parent 为 0 的最小 s1，再跳过 s1 选次小 s2",
+    "合并：k 的权值为两者之和，左孩子 s1、右孩子 s2，并 HT[s1].parent = HT[s2].parent = k;；不置 parent 结点会被重复选",
+    "编码：从叶子沿 parent 走到根，是双亲的左孩子记 '0'、否则记 '1'，得到的是逆序，所以从 cd 末尾往前存，再从 cd + start 输出",
+    "WPL＝所有新结点权值之和＝各叶子权值×路径长度之和，可互相验算；用 < 比较选最小，权值相同取下标小的"
+  ],
+  "13004-u06-l1": [
+    "邻接矩阵：无向图读入 (u, v) 写 G[u][v] = G[v][u] = 1;，有向图只置 G[u][v]，带权图存权值；全局数组初值都是 0",
+    "邻接表 typedef struct ArcNode { int adjvex; struct ArcNode *next; } ArcNode;，边表头指针存在 adj[]",
+    "头插 p->next = adj[u]; adj[u] = p;，无向边两端各插一次；后读入的边排在前面，遍历序列可能与邻接矩阵的不同，都对",
+    "DFS：访问 v 并置 visited[v] = 1，再对每个未访问的邻接点递归；主函数对每个未访问顶点调用 DFS，非连通图也能遍历完",
+    "BFS：顶点入队时就置 visited，出队时访问；只在出队时标记，同一顶点可能多次入队、被重复访问",
+    "visited 用全局数组，DFS 后再做 BFS 要先全部清零，也不能当递归函数的局部变量；测试加一个不连通的图"
+  ],
+  "13004-u06-l2": [
+    "Prim：无边存 INF（如 32767），lowcost、closest 用出发顶点那一行初始化，lowcost 为 0 表示已在树中（权值都为正）",
+    "每轮选 lowcost 非 0 的最小者 k，输出边 (closest[k], k)，lowcost[k] 置 0；G[k][v] 更小就改 lowcost[v]、closest[v] = k",
+    "Prim 两重循环 O(n²)，适合稠密图；手算时最小的边也要等它的端点进树后才能选；两种算法权值之和必须相同",
+    "Kruskal：边存成 typedef struct { int u, v, w; } Edge;，qsort(E, e, sizeof(Edge), cmp); 按权值递增排序",
+    "cmp 写 return ((Edge *)a)->w - ((Edge *)b)->w;，void 指针要先转成 Edge *，写成 b 减 a 是递减",
+    "parent 全置 -1，Find 沿 parent 找根；根相同会成回路，舍弃，不同则 parent[r1] = r2 合并，选够 n-1 条结束；适合稀疏图"
+  ],
+  "13004-u06-l3": [
+    "Dijkstra：dist 初值取源点那一行，s[0] = 1；每轮选未求出的 dist 最小者 u 置 s[u] = 1，再对未求出的 v，dist[u] + G[u][v] 更小就更新",
+    "INF 取 32767 这类相加不溢出的数；用 INT_MAX 时 dist[u] + INF 溢出成负数，没有弧的顶点也被误改",
+    "记路径：更新 dist[v] 时置 path[v] = u；沿 path 从终点往回是倒序，用栈，或递归先输出前驱的路径、再输出自己",
+    "Dijkstra 按路径长度递增的次序求出各顶点；直接相连的弧不一定最短，每选出一个顶点都要用它更新其余顶点",
+    "拓扑排序：读弧时 indegree[v]++，入度为 0 的进栈；出栈输出并计数，if (G[u][v] && --indegree[v] == 0) st[++top] = v;",
+    "必须先减再判断，写成 indegree[v]-- == 0 会漏掉减到 0 的顶点、误报回路；输出顶点数少于 n 说明有回路；用栈、用队列序列可能不同"
+  ],
+  "13004-u07-l1": [
+    "监视哨：a[1..n] 存元素，a[0] = key; 后从 i = n 起 while (a[i] != key) i--;，返回 0 即失败；不用判 i >= 1，但数组要多开一个",
+    "折半 while (low <= high)：mid = (low + high) / 2，相等返回 mid，key 小 high = mid - 1，大 low = mid + 1",
+    "易错：初值是 low = 0、high = n - 1，写成 n 可能越界；写 low < high 漏掉只剩一个元素；low = mid 可能死循环，修改都要越过 mid",
+    "查找失败退出时 low == high + 1，low 就是 key 应插入的位置；有重复关键字时，找到的不一定是第一个",
+    "递归版：low > high 返回 -1；key < a[mid] 时 return BinSearch(a, low, mid - 1, key);，return 不能省",
+    "测试：查第一个、最后一个、比全部小、比全部大、不存在的值和 n = 1；打印每次的 a[mid] 核对比较序列"
+  ],
+  "13004-u07-l2": [
+    "BST 插入 void Insert(BSTree *T, int key)：*T 为空就新建结点、孩子置 NULL；小于根 Insert(&(*T)->lchild, key);，大于插右，相等不插",
+    "传的是双亲指针域的地址，新结点才接得上；只传 (*T)->lchild 类型不符，新版 gcc 直接报错；也可让插入函数返回新根",
+    "查找：从根比起，相等成功，小走左、大走右，走到空失败，比较次数等于所在层数；中序遍历递增说明插入正确",
+    "线性探测：h = key % p，冲突时 h = (h + 1) % m;，对表长 m 取余；只写 h + 1 会越界，对 p 取余用不到表尾单元",
+    "表满时 while (HT[h] != -1) 会死循环：插入前判个数小于 m 或最多探测 m 次；查找遇空单元或探测满 m 次也要停",
+    "ASL 成功＝插入时比较次数之和÷n，写 (double)total / n 用 %.2f 输出；BST 要测递增输入（单支树）和查不到的关键字"
+  ],
+  "13004-u08-l1": [
+    "直接插入：for (j = i - 1; j >= 0 && a[j] > x; j--) a[j + 1] = a[j]; 再 a[j + 1] = x;，j >= 0 写在前面防越界",
+    "第 i 趟插入 a[i]，前 i+1 个有序；插入的数比前面都大时不移动，结果和上一趟相同；用 > 比较，相等不后移，排序稳定",
+    "希尔：相距 d 的元素为一组，组内直接插入；程序就是把插入排序里的 1 都换成 d，最后一趟 d = 1；相等元素可能分在不同组，不稳定",
+    "冒泡：内层 j < n - 1 - i，写成 j < n - i 会访问 a[n]；越界编译不报错，可用 -fsanitize=address 运行查出",
+    "冒泡加标志：每趟开始 flag = 0，交换时置 1，外层条件 i < n - 1 && flag；初始有序只做 1 趟，逆序要 n-1 趟",
+    "简单选择：每趟在未排序部分找最小元素的下标 k，再与该部分第一个交换，每趟最多换一次；第 i 趟后前 i 个就是最小的 i 个"
+  ],
+  "13004-u08-l2": [
+    "划分：pivot = a[low]，先从右找小于枢轴的填到 a[low]，再从左找大于枢轴的填到 a[high]，交替到相遇后放回枢轴；内层 while 也要判 low < high",
+    "QuickSort：low >= high 时返回，否则划分得 p，再递归 low..p-1 和 p+1..high；子表含 p 会无限递归直到栈溢出",
+    "堆存于 a[0..n-1]：左孩子 2i+1、右孩子 2i+2、双亲 (i-1)/2（从 1 起为 2i、2i+1、i/2）；建堆从 n/2-1 向前筛选到 0",
+    "Sift：x = a[i]，j 取较大的孩子（先判 j + 1 < n），x >= a[j] 就停，否则 a[j] 上移、i = j 往下，最后 a[i] = x",
+    "堆排序：i 从 n-1 到 1，交换 a[0] 和 a[i] 后 Sift(a, 0, i);；O(nlog₂n)，辅助空间 O(1)，不稳定；测 n = 1、有序和逆序",
+    "归并：两段都没取完时取较小者放入临时数组，相等取左段（a[i] <= a[j]）才稳定；再复制剩余段并复制回 a[low..high]，辅助空间 O(n)"
+  ],
+  "13004-u90-l1": [
+    "补全函数：①读懂结构体和 main 的调用、输出 ②只写在 /* 请补全 */ 处，不改首部和 main ③先写边界（空表、栈空、队满）④写主循环 ⑤样例和边界数据各跑一遍",
+    "有序表去重：k 指已保留的最后一个，i 从 1 起，与 data[k] 不同就 L->data[++k] = L->data[i];，最后 length = k + 1，空表先返回",
+    "有序链表插入：while (p->next != NULL && p->next->data < x) 后移，再 s->next = p->next; p->next = s;，表头表尾都适用",
+    "中缀转后缀：字母存入 post；( 进栈；) 弹到 ( 为止并丢掉 (；运算符先弹出优先级不低于它的再进栈；最后弹空栈、补 post[k] = '\\0';",
+    "循环队列：入队先判满 (Q->rear + 1) % MAXSIZE == Q->front，出队先判空 front == rear，后移都要 % MAXSIZE；测到 full 和绕回 0",
+    "删除子串：i 扫描、k 写入，s[i] 起与 t 全部相同就 i += m;，否则 s[k++] = s[i++];，最后 s[k] = '\\0';；测 t 不出现、s 被删光"
+  ],
+  "13004-u90-l2": [
+    "二叉树递归先写出口 if (T == NULL) return 0;；高度取 hl、hr 较大者加 1；叶子在左右孩子都空时返回 1，否则左右相加；只输入 # 得 0 0",
+    "BFS 求边数：dist 全置 -1，dist[s] = 0 并入队；出队 u，dist[v] 为 -1 的邻接点置 dist[v] = dist[u] + 1; 入队，dist 兼作 visited",
+    "链地址法：插入 s->next = HT[key % m]; HT[key % m] = s;，查找沿链比较计数，走到 NULL 返回 0；头插法使后插入的同义词比较次数少",
+    "归并排序：low >= high 返回，否则以 mid 分两半各自递归，再 Merge；Merge 最后要把临时数组复制回 a[low..high]",
+    "希尔排序：for (d = n / 2; d >= 1; d /= 2)，i 从 d 起把 a[i] 插入本组（j 每次减 d），最后 a[j + d] = x;，每趟输出一次",
+    "检查清单：输出格式与样例一致；空树、空表、n = 1、不连通的图、查不到的关键字各测一次；malloc 申请的空间用完要 free"
+  ],
+  "13004-u90-l3": [
+    "程序填空：①看说明和样例弄清程序做什么 ②弄清空前后变量的含义 ③空后已有分号就只填表达式本身 ④代入样例走一遍；字符带引号，'0' 和 0 不同",
+    "删除重复结点：q = p->next 与 p 值相同时 p->next = q->next; free(q);，p 不动接着比，不同才 p = q;；先摘链再释放",
+    "回文（栈的应用）：前 n / 2 个字符进栈，后一半从 (n + 1) / 2 起与出栈字符比较，奇数长度正好跳过中间字符",
+    "交换左右子树：t = T->lchild; T->lchild = T->rchild; T->rchild = t; 再递归，先序、后序都行，中序会把同一子树换两次",
+    "输出 Dijkstra 路径：v == 0 时输出 0 返回，否则先 PrintPath(path[v]); 再输出 ->v；递归放在 printf 之后次序就反了",
+    "折半插入：查找结束时 low 就是插入位置（low = high + 1），a[low..i-1] 后移后 a[low] = x;；相等时 low = mid + 1，排序稳定"
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "04736-u01-l1": [
+    "登录：命令提示符中 mysql -u root -p 回车后输密码（-h 主机、大写 -P 端口）；易错：-p 与密码间加了空格，密码会被当作库名",
+    "USE 库名; 选当前库，没选就 SHOW TABLES 或建表报 1046 No database selected；SHOW DATABASES 看所有库",
+    "执行脚本：mysql> 下输入 SOURCE 文件路径（简写 \\.，路径不加引号）；脚本不含建库语句时先建库、USE，再 SOURCE",
+    "执行完用 SHOW TABLES; 看有哪些表，DESC 表名 看表结构；mysql 命令在命令提示符运行，SOURCE 等在 mysql> 下运行",
+    "SELECT VERSION(); 查版本：5.7 默认字符集是 latin1，存中文报 1366 错误；8.0 默认 utf8mb4，能直接存中文",
+    "建库写 CHARACTER SET utf8mb4；命令行乱码时 SET NAMES gbk；用 SHOW VARIABLES LIKE 'character%' 查看"
+  ],
+  "04736-u02-l1": [
+    "CREATE DATABASE IF NOT EXISTS 库：已存在只给 1 条警告（不加报 1007）；有 warning 用 SHOW WARNINGS 看",
+    "选类型：手机号等不参与计算的编号用 CHAR(n)；INT 最大 2147483647，存 11 位手机号报 1264；FLOAT 只有约 7 位有效数字",
+    "DECIMAL(5,2) 共 5 位数字、其中 2 位小数，范围 -999.99～999.99；严格模式（5.7、8.0 默认开启）下超出范围报 1264",
+    "CHAR(n) 定长，取出时去掉末尾空格；VARCHAR(n) 按实际长度存；n 是字符数，utf8mb4 下 VARCHAR(10) 能存 10 个汉字",
+    "检查：DESC 表名 看类型、Null、Key（PRI 主键、UNI 唯一、MUL 普通索引）；SHOW CREATE TABLE 表名\\G 看完整建表语句",
+    "建表易错：列定义之间用逗号，最后一列后面不能有逗号（否则 1064）；日期写成 '2005-03-12'，手机号等字符串值都要加引号"
+  ],
+  "04736-u02-l2": [
+    "主键每表一个、值唯一且非空；UNIQUE 可有多个、允许多行为 NULL；两者遇到重复值都报 1062 Duplicate entry",
+    "多列主键只能写成表级约束 PRIMARY KEY (sno, cno)，放在列定义之后；两列后面各写 PRIMARY KEY 报 1068",
+    "AUTO_INCREMENT 列须是键（否则 1075）；删末行后仍接着编号，TRUNCATE 才重置；8.0 重启后计数保留，5.7 按最大值重算",
+    "插入时列出列名，不写自增列和取默认值的列：INSERT INTO member(mname, phone) VALUES (…)；再 SELECT * 核对",
+    "省略的列取默认值，写 NULL 就存 NULL（要默认值写 DEFAULT）；NOT NULL 无默认值的列：省略报 1364，插 NULL 报 1048",
+    "CHECK 可接在列后：points INT DEFAULT 0 CHECK (points >= 0)；8.0.16 起才检查（违反报 3819），5.7 忽略"
+  ],
+  "04736-u02-l3": [
+    "外键：CONSTRAINT 名 FOREIGN KEY (列) REFERENCES 父表(列)；类型与被参照列一致，被参照列须是主键或有索引，用 InnoDB",
+    "子表插入父表中没有的值报 1452，要先插父表；删父表中被参照的行报 1451（不写参照动作默认 RESTRICT），要先删子表记录",
+    "ON DELETE CASCADE 删父行时连子表匹配行一起删；ON DELETE SET NULL 把子表外键置空，要求该列允许为空，作主键的列不能用",
+    "改列 ALTER TABLE 表 CHANGE 旧名 新名 完整定义（两版本都能改名）；MODIFY 列 新定义 不能改名；RENAME COLUMN 仅 8.0 有",
+    "ADD 列 类型 AFTER 列（FIRST 放最前，默认放最后）；ADD CONSTRAINT uk UNIQUE (列) 加约束；RENAME TO 新名 改表名",
+    "删表先删子表、再删父表（8.0 报 3730）；易错：CHANGE、MODIFY 整体替换原定义，原有 NOT NULL、DEFAULT 要重写"
+  ],
+  "04736-u03-l1": [
+    "INSERT 不写列名就要按列序给全所有列（个数不符报 1136）；只给部分列要写出列名，其余取默认值或 NULL；VALUES (…), (…) 一次插多行",
+    "UPDATE 表 SET a = 值, b = 值 WHERE …：赋值用逗号隔开，写成 AND 会变成逻辑运算，a 被改成 0 或 1；“下调 10%”乘 0.9",
+    "TRUNCATE TABLE 清空并让自增从 1 重来；DELETE FROM 表 逐行删，自增接着编号；被外键参照的表不能 TRUNCATE（1701）",
+    "UPDATE、DELETE 的子查询读本表报 1093：再包一层派生表 (SELECT a FROM (SELECT AVG(…) AS a FROM emp) AS t)",
+    "REPLACE INTO：主键或唯一键重复时先删旧行再插新行（2 rows affected），没给的列取默认值或 NULL；只改几列要用 UPDATE",
+    "INSERT INTO 表 SELECT … 复制查询结果（不写 VALUES）；条件在别的表：dno IN (SELECT dno FROM dept WHERE …)"
+  ],
+  "04736-u04-l1": [
+    "LIKE：% 匹配任意个字符（含 0 个），_ 恰好一个，'_明%' 是第二个字为“明”；匹配 _ 本身要转义：LIKE '%#_%' ESCAPE '#'",
+    "AND 优先于 OR：a OR b AND c 即 a OR (b AND c)；“甲或乙系中大于 20 岁的”要写 (… OR …) AND sage > 20",
+    "判空只能用 IS NULL / IS NOT NULL，= NULL、<> NULL、IN (NULL) 都查不到行；'' 是空字符串，不是 NULL",
+    "ORDER BY 每列各自定升降序，默认 ASC，DESC 只作用于紧挨着的列：ORDER BY sage, sno DESC 即年龄升序、同龄学号降序",
+    "LIMIT m, n 跳过 m 行取 n 行（同 LIMIT n OFFSET m），每页 10 行的第 3 页写 LIMIT 20, 10；写在 ORDER BY 后",
+    "DISTINCT 去掉完全相同的行；BETWEEN 19 AND 20 含两端；计算列起别名：YEAR(CURDATE()) - sage AS 出生年份"
+  ],
+  "04736-u04-l2": [
+    "COUNT(*) 统计所有行，COUNT(列) 不计该列为 NULL 的行，COUNT(DISTINCT 列) 去重后计数；统计选课人数用 COUNT(*)",
+    "AVG、SUM、MAX、MIN 都忽略 NULL：88 和 NULL 平均是 88 不是 44；空值当 0 分要写 AVG(IFNULL(grade, 0))",
+    "5.7、8.0 默认开启 ONLY_FULL_GROUP_BY：SELECT 里未聚合的列必须写进 GROUP BY，否则报 1055；按多列分组时各列都相同才算一组",
+    "WHERE 在分组前筛行，不能用聚合函数（1111 Invalid use of group function）；组条件写 HAVING，放 GROUP BY 后",
+    "子句顺序 WHERE → GROUP BY → HAVING → ORDER BY → LIMIT：先筛行、再分组，HAVING COUNT(*) >= 2 再筛组",
+    "ROUND(AVG(grade), 1) 四舍五入保留 1 位小数，TRUNCATE(x, d) 直接截断；起别名后可 ORDER BY 门数 DESC"
+  ],
+  "04736-u05-l1": [
+    "内连接 A JOIN B ON 条件（即 INNER JOIN）；两表同名的列要写 表名.列 或 别名.列，否则报 1052 ambiguous",
+    "漏写连接条件得到笛卡儿积，行数是两表行数之积（5×4＝20）；三表连接要两个条件：student s JOIN sc ON … JOIN course c ON …",
+    "A LEFT JOIN B 保留左表全部行，右表没匹配的列为 NULL；找没选课的学生用 WHERE sc.sno IS NULL，别用可能本来就空的 grade",
+    "外连接的条件写在 ON 中只决定右表哪些行能匹配，左表行全保留；同样的条件写到 WHERE 中，没匹配上的行会被过滤掉",
+    "外连接计数用 COUNT(右表列)：course LEFT JOIN sc 后 COUNT(sc.sno) 使没人选的课得 0，COUNT(*) 会算成 1",
+    "自连接：同表起两个别名，如 emp e JOIN emp m ON e.mgr = m.eno 配出职工和上级；查同系的其他人加 s2.sno <> s1.sno"
+  ],
+  "04736-u05-l2": [
+    "子查询可能返回多行用 IN（即 = ANY），用 = 报 1242 Subquery returns more than 1 row；只有一行（按主键、聚合）才用 =、>",
+    "NOT IN 的子查询结果含 NULL 时一行也查不到；改用 NOT EXISTS，或在子查询中加 WHERE dno IS NOT NULL",
+    "EXISTS 只看子查询有没有行：NOT EXISTS (SELECT * FROM sc WHERE sc.sno = s.sno) 找没选课的学生，外层每行算一次",
+    "IN、ALL、ANY 子查询中不能直接写 LIMIT（1235），要包成派生表；FROM 中的派生表必须起别名（否则 1248），算出的列也要起名",
+    "> ALL 比每个值都大（大于最大值），> ANY 比其中一个大即可；“门数最多”写 HAVING COUNT(*) >= ALL (各人门数)，并列都返回",
+    "UNION 合并结果并去掉重复行，UNION ALL 保留重复，各 SELECT 列数必须相同；按课程名查选课学生要两层 IN 子查询"
+  ],
+  "04736-u06-l1": [
+    "CREATE VIEW 名[(列名表)] AS SELECT … [WITH CHECK OPTION]；加了它，经视图写入的行不满足 WHERE 就报 1369",
+    "含聚合函数、GROUP BY、DISTINCT、UNION 的视图只能查（UPDATE 报 1288）；单表行列子集视图可更新，改的是基本表",
+    "视图只存定义不存数据，每次查询都到基本表取；基本表删除后视图还在，但查询报 1356 references invalid table(s)",
+    "SHOW CREATE VIEW 名 看定义；修改用 ALTER VIEW 或 CREATE OR REPLACE VIEW，删除用 DROP VIEW",
+    "建：CREATE [UNIQUE] INDEX 名 ON 表(列)；删：DROP INDEX 名 ON 表（ON 不能省）或 ALTER TABLE 表 DROP INDEX 名",
+    "SHOW INDEX FROM 表 查看索引：主键索引名为 PRIMARY，Non_unique 为 0 表示唯一；UNIQUE 约束和外键会自动建索引"
+  ],
+  "04736-u07-l1": [
+    "命令行建过程：先 DELIMITER $$，以 END $$ 结束定义，再 DELIMITER ; 改回；不改结束符，过程体第一个分号就把语句发走，报 1064",
+    "重建过程：先 DROP PROCEDURE IF EXISTS 名 再 CREATE（已存在报 1304）；过程没有 CREATE OR REPLACE，ALTER 只改特征",
+    "参数分 IN、OUT、INOUT，名字别与列名相同：参数叫 sno 时 WHERE sno = sno 恒为真，会作用于全表；习惯写 p_sno",
+    "DECLARE n INT DEFAULT 0; 写在 BEGIN 后、其他语句前，不加 @；SELECT … INTO 变量 多于一行报 1172，无行时变量不变",
+    "调用 CALL 名(…, @a) 后 SELECT @a 看输出；SHOW CREATE PROCEDURE 名 看定义；ROW_COUNT() 取上一条增删改改变的行数",
+    "IF … ELSEIF … ELSE … END IF 先判 IS NULL、分数从高往低；CASE 语句以 END CASE 结束，最好写 ELSE（否则可能 1339）"
+  ],
+  "04736-u07-l2": [
+    "WHILE 条件 DO … END WHILE 先判断；REPEAT … UNTIL 条件 END REPEAT 至少做一次；LOOP 靠 LEAVE 跳出、ITERATE 进入下一次",
+    "游标：DECLARE cur CURSOR FOR SELECT … → OPEN cur → FETCH cur INTO 变量（个数与列数一致）→ CLOSE cur",
+    "声明顺序：变量 → 游标 → 处理程序（错了报 1337、1338），如 DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1",
+    "读完时 done 变 1：LOOP 中 FETCH 后先判 done 再 LEAVE；用 WHILE 要先 FETCH 一次、循环末尾再 FETCH；不写处理程序报 1329",
+    "函数：CREATE FUNCTION 名(p 类型) RETURNS 类型 BEGIN … RETURN 值; END；参数不写 IN，SELECT 函数名(…) 调用",
+    "8.0 默认开二进制日志，函数不声明 READS SQL DATA 等特征报 1418（5.7 默认不用写）；删除用 DROP FUNCTION"
+  ],
+  "04736-u08-l1": [
+    "CREATE TRIGGER 名 BEFORE|AFTER INSERT|UPDATE|DELETE ON 表 FOR EACH ROW 动作；只有行级，不能建在视图上",
+    "INSERT 触发器只有 NEW（引用 OLD 报 1363），DELETE 只有 OLD，UPDATE 两个都有：OLD 修改前、NEW 修改后；OLD 只读",
+    "改要写入的值只能用 BEFORE 触发器 SET NEW.列 = 值（AFTER 中报 1362）；修正成绩要建 BEFORE INSERT、BEFORE UPDATE 两个",
+    "触发器里不能修改激活它的表（1442，原语句也失败），改别的表可以；FOR EACH ROW 每行执行一次，一条 INSERT 插两行就触发两次",
+    "记日志用 AFTER UPDATE：IF NEW.salary <> OLD.salary 时插入 OLD.eno、OLD.salary、NEW.salary、NOW()",
+    "单条语句的动作可不写 BEGIN … END；含 IF 要 BEGIN … END 并改 DELIMITER；SHOW TRIGGERS 查看，DROP TRIGGER 删除"
+  ],
+  "04736-u09-l1": [
+    "8.0 先 CREATE USER 账户 IDENTIFIED BY '密码' 再 GRANT；GRANT 带 IDENTIFIED BY 报 1064，给不存在的用户授权报 1410",
+    "账户由用户名和主机名共同确定：只写 'li' 指 'li'@'%'（任意主机），与 'li'@'localhost' 是两个账户，删错报 1396",
+    "GRANT 权限 ON 对象 TO 账户：*.* 全局、库.* 库级、库.表 表级，列级如 SELECT(sno, sname)；只有列权限时 SELECT * 被拒",
+    "REVOKE 权限 ON 对象 FROM 账户（授予用 TO，收回用 FROM），级别要与授予时一致，库级授予的不能按表收回（1147）",
+    "WITH GRANT OPTION 可转授；SHOW GRANTS FOR 账户 查权限；REVOKE ALL PRIVILEGES, GRANT OPTION FROM 账户 全收回",
+    "改密码 ALTER USER 账户 IDENTIFIED BY '新密码'（5.7.6 起可用；8.0 已删 PASSWORD()）；DROP USER 连权限一起删"
+  ],
+  "04736-u10-l1": [
+    "默认 autocommit＝1，每句自动提交；SET autocommit = 0 后要 COMMIT 才生效；START TRANSACTION 的事务结束后恢复原状",
+    "事务：START TRANSACTION（或 BEGIN）→ 增删改 → COMMIT 或 ROLLBACK；中途断开连接，未提交的修改被回滚",
+    "SAVEPOINT s1 设保存点；ROLLBACK TO SAVEPOINT s1 只撤销 s1 之后的操作，事务不结束，之前的修改等 COMMIT 一起生效",
+    "InnoDB 支持事务，MyISAM 不支持：修改立即生效，ROLLBACK 只给警告 1196；CREATE、ALTER、DROP 会隐式提交当前事务",
+    "InnoDB 默认隔离级别 REPEATABLE READ（可重复读）；8.0 查 @@transaction_isolation，5.7 查 @@tx_isolation",
+    "转账过程：开事务先扣款，SELECT 余额 INTO 变量，为 NULL 或 < 0 就 ROLLBACK，否则加款再 COMMIT；函数、触发器里不能用事务语句"
+  ],
+  "04736-u11-l1": [
+    "备份：命令提示符中 mysqldump -u root -p 库名 > D:/bak/x.sql（导出建表和插入语句）；在 mysql> 下输入会报 1064",
+    "只写库名时文件没有建库语句：恢复前先建库，再 mysql -u root -p 库名 < 文件，或登录后 USE 库名; SOURCE 文件",
+    "-B（--databases）后可跟多个库，文件带 CREATE DATABASE 和 USE，可直接恢复；-A 备份全部库；库名后跟表名只备份这几张表",
+    "导出：SELECT … INTO OUTFILE '文件' FIELDS TERMINATED BY ',' ENCLOSED BY '\"'（所有字段加引号），NULL 写成 \\N",
+    "OPTIONALLY ENCLOSED 只给字符串加引号；报 1290 用 SHOW VARIABLES LIKE 'secure_file_priv' 查允许目录（NULL 为禁止）",
+    "导入 LOAD DATA INFILE '文件' INTO TABLE 表，FIELDS 同导出，IGNORE 1 LINES 跳过标题；新表用 CREATE TABLE 新 LIKE 旧"
+  ],
+  "04736-u90-l1": [
+    "答题顺序：建库（CHARACTER SET utf8mb4）→ USE → 先建、先插父表，再建、再插子表（否则 1452）",
+    "建表逐列查：类型（外键列与被参照列一致）、PRIMARY KEY、NOT NULL、UNIQUE、DEFAULT、CHECK；联合主键、外键写在列定义之后",
+    "参照动作按题意：“级联删除”ON DELETE CASCADE，“置空”ON DELETE SET NULL（列须可空），“不许删”RESTRICT 或不写",
+    "插入时不写自增列和取默认值的列；当前时间默认值用 DATETIME DEFAULT CURRENT_TIMESTAMP，当天日期用 CURDATE()",
+    "更新：多个赋值用逗号，“上调 5%”乘 1.05，条件在别的表用 IN 子查询；“移走”＝LIKE 建表 → INSERT … SELECT → DELETE",
+    "改结构：一条 ALTER TABLE 可用逗号连写多项；加外键前已有数据须能在父表找到（否则 1452）；每步后 SELECT * 或 DESC 核对"
+  ],
+  "04736-u90-l2": [
+    "答题顺序：SELECT → FROM/JOIN … ON → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT；n 张表 n－1 个连接条件",
+    "“没有也列出、显示 0”用 LEFT JOIN + COUNT(右表列)；“从未”用 NOT IN / NOT EXISTS；职工比上级用同表两个别名自连接",
+    "比全体平均高：HAVING AVG(grade) > (SELECT AVG(grade) FROM sc)；比本部门平均高：相关子查询 e2.dno = e1.dno",
+    "日期：某月 BETWEEN '2026-10-01' AND '2026-10-31'，天数 DATEDIFF(rdate, bdate)；未还的写 rdate IS NULL",
+    "分档 CASE WHEN … ELSE … END（非 END CASE）；条件计数 SUM(CASE WHEN grade >= 60 THEN 1 ELSE 0 END)",
+    "检查：按样例手算再对照；一人多次匹配加 DISTINCT；第一名 ORDER BY … DESC LIMIT 1，可能并列用 >= ALL；“或”可用 UNION"
+  ],
+  "04736-u90-l3": [
+    "视图 CREATE VIEW 名(列名表) AS SELECT …（多表就写连接），建好后像表一样查；索引 CREATE INDEX 名 ON 表(列)",
+    "过程题：DELIMITER $$ → CREATE PROCEDURE … END $$ → DELIMITER ; → CALL 名(…, @a) → SELECT @a",
+    "函数题：RETURNS 类型 后加 READS SQL DATA，体内 RETURN 值，简单的直接 RETURN (SELECT …)；用 SELECT 函数名(…) 调用",
+    "条件：SELECT stock INTO s 后 IF s >= p_qty THEN … ELSE … END IF；改完用 ROW_COUNT() > 0 判断确有行被改",
+    "游标：变量 → 游标 → NOT FOUND 处理程序 → OPEN → LOOP 里 FETCH 后马上 IF done = 1 THEN LEAVE → CLOSE",
+    "循环：WHILE i <= p_k DO … END WHILE 别忘 SET i = i + 1；REPEAT … UNTIL i > p_k END REPEAT 至少做一次"
+  ],
+  "04736-u90-l4": [
+    "库存触发器：插入后减 NEW.qty、删除后加 OLD.qty、修改后加 OLD.qty 再减 NEW.qty，都是 AFTER 行级触发器",
+    "权限题顺序：CREATE USER → GRANT … TO → SHOW GRANTS FOR 核对 → REVOKE … FROM → DROP USER；任意主机写 '%'",
+    "视图可单独授权：只授 SELECT ON 库.视图，能查视图、不能直接查基本表；列级 UPDATE(grade) 收回也写列名；转授加 WITH GRANT OPTION",
+    "事务题：START TRANSACTION → 两条 UPDATE → COMMIT；触发器的修改与原语句同属一个事务，ROLLBACK 一起撤销（表用 InnoDB）",
+    "触发器按定义者的权限执行，用户没有日志表权限也能写入；记录实际登录的用户用 USER()，CURRENT_USER() 得到的是定义者",
+    "备份：mysqldump -B 库 > 文件 带建库语句，删库后直接 SOURCE；mysqldump 库 表 > 文件 只备份表；FIELDS 导出导入要一致"
+  ]
+}
