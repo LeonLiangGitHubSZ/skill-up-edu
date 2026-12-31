@@ -1,9 +1,10 @@
 // 「知识」页：按章看知识卡（1 月考期的三门另有考前必背、主观题方向、答题技巧），可以搜知识点和题目
 import { useMemo, useState, type ReactNode } from "react";
+import { Figure } from "../components/Figure";
 import { QuestionSheet } from "../components/QuestionDetail";
 import { TopBar } from "../components/TopBar";
 import { getBank } from "../data/banks";
-import { courseGuide, type CourseGuide, type GuideChapter } from "../data/guides";
+import { courseGuide, unitFigures, unitStories, type CourseGuide, type GuideChapter } from "../data/guides";
 import { lessonNotes } from "../data/notes";
 import { courseByCode } from "../data/program";
 import type { Question, Unit } from "../data/types";
@@ -107,6 +108,22 @@ function GuideOverview({ guide }: { guide: CourseGuide }) {
       ),
     },
   ];
+  if (guide.timeline?.length)
+    sections.push({
+      id: "timeline",
+      title: "📜 发展简史（课外拓展，不考）",
+      body: (
+        <ol className="timeline">
+          {guide.timeline.map((t, i) => (
+            <li key={i}>
+              <b className="tl-year">{t.year}</b>
+              <span>{t.text}</span>
+              {t.unit !== null && <em className="tl-unit">第 {t.unit} 章</em>}
+            </li>
+          ))}
+        </ol>
+      ),
+    });
   if (guide.cross.length)
     sections.push({
       id: "cross",
@@ -141,6 +158,8 @@ function ChapterBlock({ unit, chapter, keyLabel, onBrief, onPractice }: { unit: 
   const title = unitFullTitle(unit);
   const lessons = unit.lessons.map((l) => ({ l, points: lessonNotes(l.id) ?? autoPoints(l) }));
   const nPoints = lessons.reduce((n, x) => n + x.points.length, 0);
+  const figures = unitFigures(unit.course, unit.unit);
+  const stories = unitStories(unit.course, unit.unit);
 
   return (
     <div className={`chap ${open ? "open" : ""}`}>
@@ -149,7 +168,7 @@ function ChapterBlock({ unit, chapter, keyLabel, onBrief, onPractice }: { unit: 
           {title}
           {chapter?.heavy && <em className="heavy">重点章</em>}
         </span>
-        <span className="muted small nowrap">{chapter ? `必背 ${chapter.points.length} · ` : ""}{nPoints} 条 {open ? "▴" : "▾"}</span>
+        <span className="muted small nowrap">{figures.length ? `图 ${figures.length} · ` : ""}{chapter ? `必背 ${chapter.points.length} · ` : ""}{nPoints} 条 {open ? "▴" : "▾"}</span>
       </button>
       {open && (
         <div className="chap-body">
@@ -162,6 +181,8 @@ function ChapterBlock({ unit, chapter, keyLabel, onBrief, onPractice }: { unit: 
               <p className="small">{chapter.subj}</p>
               <div className="chap-label">{keyLabel}</div>
               <p className="small">{chapter.key}</p>
+              {figures.length > 0 && <div className="chap-label">图解 <span className="muted">点图可以放大</span></div>}
+              {figures.map((f) => <Figure key={f.id} fig={f} />)}
               <button className="link" onClick={() => setCardsOpen(!cardsOpen)}>
                 {cardsOpen ? "收起知识卡" : `看这一章全部知识卡（${lessons.length} 课 ${nPoints} 条）`}
               </button>
@@ -174,6 +195,13 @@ function ChapterBlock({ unit, chapter, keyLabel, onBrief, onPractice }: { unit: 
                 <ul className="pts">{points.map((p) => <li key={p}>{p}</li>)}</ul>
               </div>
             ))}
+          {!chapter && figures.map((f) => <Figure key={f.id} fig={f} />)}
+          {stories.map((st) => (
+            <div key={st.title} className="story">
+              <div className="story-head">📜 {st.title}<em>课外拓展 · 不考</em></div>
+              <p>{st.text}</p>
+            </div>
+          ))}
           <div className="chap-actions">
             <button className="btn inline ghost" onClick={() => onBrief(unit, title)}>⏩ 速览本章</button>
             <button className="btn inline ghost" onClick={() => onPractice(`${unitLabel(unit)} 专项`, pickPractice(unitQuestions(unit), state))}>

@@ -219,5 +219,210 @@
    "00898 第 1 章 ↔ 04751 第 2 章",
    "HTTP 是明文传输；https 就是 HTTP 加上 SSL/TLS，SSL/TLS 位于传输层与应用层之间。"
   ]
+ ],
+ "figures": [
+  {
+   "id": "00898-jsp-run",
+   "unit": 1,
+   "title": "JSP 运行流程：第一次先翻译、编译",
+   "caption": "JSP 在 Web 服务器上执行：第一次请求先翻译成 Servlet 源文件、编译成 .class 再执行；以后未修改就直接执行，所以 JSP 本质是 Servlet。",
+   "lessons": [
+    "00898-u01-l1",
+    "00898-u01-l2"
+   ]
+  },
+  {
+   "id": "00898-jsp-translate",
+   "unit": 3,
+   "title": "JSP 翻译成 Servlet 后各元素去哪",
+   "caption": "<%! %> 变成类的成员、所有请求共享；<% %> 放进 _jspService()、变量每次重建；<%= %> 变成 out.print()；<%-- --%> 翻译时丢弃。",
+   "lessons": [
+    "00898-u03-l1",
+    "00898-u03-l2",
+    "00898-u03-l4"
+   ]
+  },
+  {
+   "id": "00898-forward-redirect",
+   "unit": 4,
+   "title": "转发与重定向：一次请求还是两次",
+   "caption": "<jsp:forward> 在服务器内部转发：一次请求、地址栏不变、共享 request；sendRedirect() 让浏览器再请求一次：地址栏变、不共享 request。",
+   "lessons": [
+    "00898-u04-l2"
+   ]
+  },
+  {
+   "id": "00898-scopes",
+   "unit": 4,
+   "title": "四种范围：一层套一层",
+   "caption": "page 只在当前页；request 管一次请求（forward、include 到的页面也算）；session 每个用户一个；application 整个应用一个、所有用户共享。",
+   "lessons": [
+    "00898-u04-l4"
+   ]
+  },
+  {
+   "id": "00898-cookie-session",
+   "unit": 5,
+   "title": "session 靠 Cookie 认出用户",
+   "caption": "session 数据存在服务器端，浏览器只存名为 JSESSIONID 的 Cookie；以后每次请求自动带回这个 ID，服务器据此找到该用户的 session。",
+   "lessons": [
+    "00898-u05-l1",
+    "00898-u05-l2",
+    "00898-u05-l3"
+   ]
+  },
+  {
+   "id": "00898-mvc",
+   "unit": 6,
+   "title": "MVC（Model2）：请求先到 Servlet",
+   "caption": "Servlet 当控制器接收请求、调用 JavaBean（模型）处理业务，把结果存入 request 再转发给 JSP（视图）显示；Model1 则由 JSP 包揽流程控制。",
+   "lessons": [
+    "00898-u06-l1"
+   ]
+  },
+  {
+   "id": "00898-jdbc-steps",
+   "unit": 8,
+   "title": "JDBC 六步：一个对象引出下一个",
+   "caption": "建立连接得到 Connection，它创建 Statement，Statement 执行 SQL 得到 ResultSet；关闭时倒过来：先 rs、再 stmt、最后 conn。",
+   "lessons": [
+    "00898-u08-l1",
+    "00898-u08-l2"
+   ]
+  },
+  {
+   "id": "00898-servlet-life",
+   "unit": 10,
+   "title": "Servlet 生命周期：一次、每次、一次",
+   "caption": "都由容器调用：init() 首次请求时（或启动时）调一次；每个请求调一次 service()，分派给 doGet()/doPost()；destroy() 卸载前调一次。",
+   "lessons": [
+    "00898-u10-l1",
+    "00898-u10-l4"
+   ]
+  },
+  {
+   "id": "00898-filter-chain",
+   "unit": 11,
+   "title": "过滤器链：进去 A→B，回来 B→A",
+   "caption": "chain.doFilter() 之前的代码在请求到达目标资源前执行，之后的代码在响应返回时执行；多个过滤器按 <filter-mapping> 顺序进入，返回顺序相反。",
+   "lessons": [
+    "00898-u11-l1",
+    "00898-u11-l3"
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "unit": 1,
+   "title": "从静态网页到 JSP",
+   "text": "1989 年，欧洲核子研究中心（CERN）的 Tim Berners-Lee 提出万维网构想，第二年写出了第一个 Web 服务器和浏览器，HTML、HTTP、URL 都出自这套设计。最初的网页都是静态的，服务器把文件原样发回。1993 年，NCSA 定义了 CGI，服务器可以调用外部程序临时生成网页，但每个请求都要启动一个新进程，访问一多就吃不消。后来的 ASP、PHP、JSP，都是在找更高效、更好写的动态网页技术。这就是第 1 章从静态网页、CGI 讲到 JSP 的脉络。"
+  },
+  {
+   "unit": 2,
+   "title": "Tomcat 从哪里来",
+   "text": "Tomcat 最早是 Sun 公司的软件架构师 James Duncan Davidson 编写的 Servlet/JSP 参考实现。1999 年，Sun 把这套代码捐给 Apache 软件基金会，它从此成为开源、免费的 Tomcat，也就是教材使用的 JSP/Servlet 容器。写代码用的 Eclipse，则是 IBM 在 2001 年开源的。第 2 章搭的 JDK + Tomcat + Eclipse 开发环境，后两样就是这么来的。"
+  },
+  {
+   "unit": 3,
+   "title": "在 HTML 里写 Java：JSP 的诞生",
+   "text": "Servlet 能生成网页，但 HTML 要用 out.println() 一行行输出，很繁琐。当时微软的 ASP、开源的 PHP 已经流行“在 HTML 里嵌代码”的写法。1999 年 Sun 发布 JSP 1.0：页面照常写 HTML，Java 代码放进 <% %>。JSP 并没有绕开 Servlet——容器第一次收到请求时把它翻译成 Servlet：<%! %> 变成类的成员，<% %> 放进 _jspService()，<%= %> 变成 out.print()。弄清这一层，第 3 章的代码阅读题就好推了。"
+  },
+  {
+   "unit": 4,
+   "title": "GET、POST 和状态码的来历",
+   "text": "最早的 HTTP（后来叫 0.9 版）只有 GET 一种请求，服务器也不回状态码，直接把 HTML 发回来。后来的 HTTP/1.0 有了 POST、请求头和响应头、状态码，1996 年整理成 RFC 1945 文档。今天 request.getParameter() 读的表单参数、sendRedirect() 背后的 302、出错时的 404 和 500，都建立在这一版打下的基础上，也正是第 4 章 request、response 对象要处理的东西。"
+  },
+  {
+   "unit": 5,
+   "title": "Cookie：给健忘的 HTTP 一张小纸条",
+   "text": "HTTP 是无状态的：服务器不记得你上一次请求做过什么。1994 年，网景公司（Netscape）的工程师 Lou Montulli 在开发一个电子商务应用时，需要记住用户的购物车，于是借用计算机界“magic cookie”的说法，设计了由服务器生成、存在浏览器里、再次访问时自动带回的小段文本——Cookie。Java Web 容器（如 Tomcat）又把 session ID 放进名为 JSESSIONID 的 Cookie，真正的数据留在服务器端。这就是第 5 章的会话追踪。"
+  },
+  {
+   "unit": 6,
+   "title": "MVC：比万维网还早十年",
+   "text": "1979 年，Trygve Reenskaug 在施乐帕洛阿尔托研究中心（Xerox PARC）为 Smalltalk 图形界面程序提出了模型—视图—控制器的分工，比万维网的构想还早十年。后来 JSP 规范的早期草案把 JSP 程序的两种结构叫作 Model 1 和 Model 2，后者就是把 MVC 搬到 Web 上：Servlet 当控制器，JavaBean 当模型，JSP 当视图。这就是第 6 章的 Model2。"
+  },
+  {
+   "unit": 7,
+   "title": "Java 为什么有两套流",
+   "text": "JDK 1.0（1996 年）的 java.io 只有按字节读写的 InputStream、OutputStream。1997 年的 JDK 1.1 加入了 Reader、Writer 字符流，专门按字符读写文本，由流负责字节和字符之间的编码转换。于是有了今天的分工：读写文本用 FileReader、BufferedReader 等字符流，复制图片这类二进制文件仍用 FileInputStream、FileOutputStream 字节流。这就是第 7 章数据流的两大类。"
+  },
+  {
+   "unit": 8,
+   "title": "JDBC 和 ODBC 桥",
+   "text": "20 世纪 90 年代初，微软推出 ODBC，用统一的接口访问各种数据库。1997 年，JDBC 随 JDK 1.1 正式进入 Java：程序面向 java.sql 里的接口编程，换数据库主要换驱动和连接 URL。早期纯 Java 驱动还不多，Sun 提供了 JDBC-ODBC 桥，借现成的 ODBC 驱动过渡，它就是第 8 章 4 类驱动里的第 1 类；后来直连数据库的纯 Java 驱动成了主流，Java 8 把 JDBC-ODBC 桥移除了。"
+  },
+  {
+   "unit": 10,
+   "title": "从进程到线程：Servlet 的出现",
+   "text": "CGI 每来一个请求就启动一个新进程，访问量一大，服务器就忙不过来。20 世纪 90 年代后期，Sun 推出 Servlet：它和在浏览器里运行的 Applet 正好相对，运行在服务器端的容器里；一个 Servlet 只建一个实例、常驻内存，每个请求交给一个线程处理。这就是第 10 章生命周期的样子：init() 只调用一次，service() 每个请求调用一次，destroy() 卸载前调用一次。"
+  },
+  {
+   "unit": 11,
+   "title": "过滤器：Servlet 2.3 加的一道道关卡",
+   "text": "2001 年发布的 Servlet 2.3 规范加入了过滤器（Filter），还加入了监听应用、会话事件的监听器。有了过滤器，统一编码、登录检查、记录日志这类每个请求都要做的事，可以集中写在一处，再用 <filter-mapping> 套到一批地址上。多个过滤器像一道道关卡依次排开：请求按映射顺序穿过，响应按相反顺序返回。这就是第 11 章的过滤器链。"
+  }
+ ],
+ "timeline": [
+  {
+   "year": "1979",
+   "text": "Trygve Reenskaug 在施乐帕洛阿尔托研究中心为 Smalltalk 提出 MVC 模式",
+   "unit": 6
+  },
+  {
+   "year": "1989",
+   "text": "CERN 的 Tim Berners-Lee 提出万维网构想，次年写出第一个 Web 服务器和浏览器",
+   "unit": 1
+  },
+  {
+   "year": "1993",
+   "text": "NCSA 定义 CGI：Web 服务器可以调用外部程序，临时生成动态网页",
+   "unit": 1
+  },
+  {
+   "year": "1994",
+   "text": "网景公司的 Lou Montulli 发明 Cookie，让无状态的 HTTP 能记住用户",
+   "unit": 5
+  },
+  {
+   "year": "1995",
+   "text": "Sun 公司发布 Java（James Gosling 主导设计），主打“一次编写，到处运行”",
+   "unit": 1
+  },
+  {
+   "year": "1996",
+   "text": "RFC 1945 把 HTTP/1.0 写成文档：GET、POST、请求头和响应头、状态码",
+   "unit": 4
+  },
+  {
+   "year": "1996–97",
+   "text": "Sun 推出 Servlet：常驻内存、每个请求一个线程，比 CGI 每次开进程高效",
+   "unit": 10
+  },
+  {
+   "year": "1997",
+   "text": "JDK 1.1 发布，加入 JDBC、JavaBean 和 Reader/Writer 字符流",
+   "unit": 8
+  },
+  {
+   "year": "1999",
+   "text": "Sun 发布 JSP 1.0：在 HTML 里写 Java 代码，由容器翻译成 Servlet 执行",
+   "unit": 3
+  },
+  {
+   "year": "1999",
+   "text": "Sun 把 Servlet/JSP 参考实现捐给 Apache 软件基金会，成为开源的 Tomcat",
+   "unit": 2
+  },
+  {
+   "year": "2001",
+   "text": "Servlet 2.3 规范加入过滤器，以及监听应用、会话事件的监听器",
+   "unit": 11
+  },
+  {
+   "year": "2020",
+   "text": "Jakarta EE 9 把 javax.servlet 改名为 jakarta.servlet（考试仍写 javax）",
+   "unit": 10
+  }
  ]
 }

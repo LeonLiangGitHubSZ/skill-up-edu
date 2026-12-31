@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from "react";
+import { Figure, FigureLink } from "../components/Figure";
+import { lessonFigures } from "../data/guides";
 import type { Lesson, Question } from "../data/types";
 import { courseByCode } from "../data/program";
 import { checkFill, optionOrder } from "../lib/answer";
@@ -221,6 +223,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
             <h3>{card.title}</h3>
             <ul>{card.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
             {card.source === "auto" && <div className="muted small">要点摘自这一课题目的解析</div>}
+            {lessonFigures(q.id.replace(/-q\d+$/, "")).map((f) => <Figure key={f.id} fig={f} />)}
           </div>
         </div>
         <div className="foot">
@@ -342,6 +345,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
             <div className="fb-actions">
               <button className="link" onClick={flag}>题有问题</button>
               {q.type === "fill" && result === "wrong" && <button className="link" onClick={overrideRight}>其实我答对了</button>}
+              {lessonFigures(q.id.replace(/-q\d+$/, "")).slice(0, 1).map((f) => <FigureLink key={f.id} fig={f} />)}
             </div>
           </div>
         )}
