@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ReminderCard } from "../components/ReminderCard";
+import { SpeechSettings } from "../components/SpeechSettings";
 import { TopBar } from "../components/TopBar";
 import { getBank } from "../data/banks";
 import { STUDY_PLAN } from "../data/program";
@@ -105,6 +106,7 @@ export function Me() {
             <input type="checkbox" checked={state.settings.hearts} onChange={(e) => update((d) => { d.settings.hearts = e.target.checked; })} />
           </label>
         </div>
+        <SpeechSettings />
 
         <h2 className="section-title">数据</h2>
         <div className="card list">

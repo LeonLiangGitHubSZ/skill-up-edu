@@ -329,8 +329,8 @@ em.heavy { color: var(--warn-d); background: var(--warn-l); border: 1px solid #f
 .chap-body .link { align-self: flex-start; margin: 4px 0; }
 .chap-label { font-size: 12px; font-weight: 800; color: var(--pri-d); margin-top: 4px; }
 .lesson-notes { border-top: 1px dashed var(--line); padding-top: 4px; }
-.chap-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.chap-actions .btn { padding: 8px 14px; font-size: 14px; }
+.chap-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.chap-actions .btn { padding: 8px 2px; font-size: 13.5px; letter-spacing: 0; white-space: nowrap; }
 
 /* 路线页：成绩 */
 .course-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
@@ -363,3 +363,20 @@ em.heavy { color: var(--warn-d); background: var(--warn-l); border: 1px solid #f
 .tl-year { display: block; color: var(--pri-d); }
 .tl-unit { font-style: normal; font-size: 11px; color: var(--sub); margin-left: 6px; white-space: nowrap; }
 .muted-light { font-size: 12px; color: #cbd5e1; }
+/* 朗读：底部播放栏（在导航栏上面）、各处的“听”按钮、设置 */
+.app.listening .scroll { padding-bottom: calc(170px + var(--safe-b)); }
+.listen-bar { position: absolute; left: 8px; right: 8px; bottom: calc(66px + var(--safe-b)); z-index: 6; background: #1e1b4b; color: #fff; border-radius: 14px; padding: 8px 10px 6px 12px; box-shadow: 0 6px 20px rgba(15, 23, 42, .28); }
+.lb-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 13px; }
+.lb-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-head .muted { color: #c7d2fe; }
+.lb-sent { font-size: 13px; line-height: 1.45; color: #e0e7ff; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+.lb-ctrl { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.lb-ctrl button { border: none; background: none; color: #fff; font-size: 20px; min-width: 44px; min-height: 40px; border-radius: 10px; }
+.lb-ctrl .lb-main { background: #4f46e5; font-size: 22px; min-width: 64px; }
+.lb-ctrl .lb-rate { font-size: 14px; font-weight: 800; border: 1.5px solid #6366f1; min-height: 32px; }
+.listen-course { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: -4px 0 10px; }
+.listen-stem { display: block; margin: -10px 0 12px; }
+.brief-card > .link { display: inline-block; margin-top: 6px; font-size: 15px; }
+.speech-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 600; flex-wrap: wrap; }
+.speech-row small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
+.speech-row select { flex: 1; min-width: 0; max-width: 60%; font-size: 14px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--txt); }

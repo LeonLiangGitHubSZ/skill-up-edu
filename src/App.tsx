@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ListenBar } from "./components/Listen";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { Home } from "./screens/Home";
 import { Knowledge } from "./screens/Knowledge";
@@ -9,6 +10,7 @@ import { Review } from "./screens/Review";
 import { RoutePlan } from "./screens/RoutePlan";
 import { buildBrief } from "./lib/brief";
 import { assemblePaper, type Paper } from "./lib/mock";
+import { setSpeechPrefs, stop as stopSpeech, useSpeech } from "./lib/speech";
 import { dueQuestions } from "./lib/state";
 import type { Question, Unit } from "./data/types";
 import { useStore } from "./store";
@@ -28,10 +30,20 @@ export default function App() {
   const [quiz, setQuiz] = useState<QuizSpec | null>(null);
   const [mock, setMock] = useState<Paper | null>(null);
   const due = dueQuestions(state).length;
+  const listening = useSpeech().status !== "idle";
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [tab, quiz, mock]);
+
+  useEffect(() => {
+    setSpeechPrefs(state.settings.speech ?? { rate: 1 });
+  }, [state.settings.speech]);
+
+  // 播放栏只在底部导航的页面上有：进出答题、模拟考时停掉朗读
+  useEffect(() => {
+    stopSpeech();
+  }, [quiz, mock]);
 
   const openBrief = (unit: Unit, title: string) => {
     const b = buildBrief(unit, state.flags);
@@ -63,7 +75,7 @@ export default function App() {
     );
 
   return (
-    <div className="app">
+    <div className={listening ? "app listening" : "app"}>
       {tab === "learn" && (
         <Home
           onLesson={(course, lesson) => setQuiz({ mode: "lesson", course, lesson })}
@@ -83,6 +95,7 @@ export default function App() {
         />
       )}
       {tab === "me" && <Me />}
+      <ListenBar />
       <nav className="tabs">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>

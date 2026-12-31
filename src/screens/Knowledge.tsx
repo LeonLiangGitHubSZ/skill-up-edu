@@ -1,6 +1,7 @@
 // 「知识」页：按章看知识卡（1 月考期的三门另有考前必背、主观题方向、答题技巧），可以搜知识点和题目
 import { useMemo, useState, type ReactNode } from "react";
 import { Figure } from "../components/Figure";
+import { ListenButton } from "../components/Listen";
 import { QuestionSheet } from "../components/QuestionDetail";
 import { TopBar } from "../components/TopBar";
 import { getBank } from "../data/banks";
@@ -9,6 +10,7 @@ import { lessonNotes } from "../data/notes";
 import { courseByCode } from "../data/program";
 import type { Question, Unit } from "../data/types";
 import { autoPoints } from "../lib/brief";
+import { chapterSegments } from "../lib/listen";
 import { bankCourses } from "../lib/plan";
 import { pickPractice, PRACTICE_SIZE, unitFullTitle, unitLabel, unitQuestions } from "../lib/practice";
 import { highlight, search, searchTerms } from "../lib/search";
@@ -56,6 +58,15 @@ export function Knowledge({ onBrief, onPractice }: Props) {
               <h2 className="section-title">
                 按章复习 <span className="muted small">点开看{guide ? "必背和" : ""}知识卡</span>
               </h2>
+              <div className="listen-course">
+                <ListenButton
+                  owner={`course-${code}`}
+                  title={courseByCode(code)?.short ?? code}
+                  segments={() => bank.units.flatMap((u) => chapterSegments(u, guide?.chapters.find((c) => c.unit === u.unit)))}
+                  label="🔊 整门课从头听"
+                />
+                <span className="muted small">{guide ? "必背和知识卡" : "知识卡"}按章连着读，屏幕要亮着</span>
+              </div>
               {bank.units.map((u) => (
                 <ChapterBlock
                   key={`${code}-${u.unit}`}
@@ -203,6 +214,7 @@ function ChapterBlock({ unit, chapter, keyLabel, onBrief, onPractice }: { unit: 
             </div>
           ))}
           <div className="chap-actions">
+            <ListenButton owner={`chap-${unit.course}-${unit.unit}`} title={title} segments={() => chapterSegments(unit, chapter)} label="🔊 听本章" className="btn inline ghost" />
             <button className="btn inline ghost" onClick={() => onBrief(unit, title)}>⏩ 速览本章</button>
             <button className="btn inline ghost" onClick={() => onPractice(`${unitLabel(unit)} 专项`, pickPractice(unitQuestions(unit), state))}>
               🎯 练 {PRACTICE_SIZE} 题

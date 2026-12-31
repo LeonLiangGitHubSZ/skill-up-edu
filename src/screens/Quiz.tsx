@@ -1,12 +1,15 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Figure, FigureLink } from "../components/Figure";
+import { ListenButton } from "../components/Listen";
 import { lessonFigures } from "../data/guides";
 import type { Lesson, Question } from "../data/types";
 import { courseByCode } from "../data/program";
 import { checkFill, optionOrder } from "../lib/answer";
 import type { BriefCard } from "../lib/brief";
+import { detectLang, segment } from "../lib/listen";
 import { coursePace, daysSavedByLesson } from "../lib/pace";
 import { sounds } from "../lib/sound";
+import { stop as stopSpeech } from "../lib/speech";
 import { nextCard, type CardRec, type Result } from "../lib/srs";
 import { finishLesson, finishReview, gainHeart, gradeQuestion, HEART_MAX, spendHeart } from "../lib/state";
 import { useStore } from "../store";
@@ -63,6 +66,12 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
 
   const item = queue[pos];
   const q = item?.q;
+
+  // 换题、从讲解卡进入答题时，停掉正在读的
+  const onCard = phase === "card";
+  useEffect(() => {
+    stopSpeech();
+  }, [pos, onCard]);
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -223,6 +232,12 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
             <h3>{card.title}</h3>
             <ul>{card.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
             {card.source === "auto" && <div className="muted small">要点摘自这一课题目的解析</div>}
+            <ListenButton
+              owner={`card-${q.id}`}
+              title={card.title}
+              segments={() => [segment(card.title, [`${card.title}。`, ...card.points], "zh")]}
+              label="🔊 听这张卡"
+            />
             {lessonFigures(q.id.replace(/-q\d+$/, "")).map((f) => <Figure key={f.id} fig={f} />)}
           </div>
         </div>
@@ -248,7 +263,9 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: (goReview?: boo
           <span className="qmeta">{spec.mode !== "lesson" ? `${course?.short ?? ""} · ` : ""}{title}</span>
         </div>
         {q.passage && <div className="passage">{q.passage}</div>}
+        {q.passage && <ListenButton owner={`passage-${q.id}`} title="阅读材料" segments={() => [segment("阅读材料", [q.passage ?? ""])]} label="🔊 听材料" />}
         <div className="qtext">{q.stem}</div>
+        {detectLang(q.stem) === "en" && <ListenButton owner={`stem-${q.id}`} title="题目" segments={() => [segment("题目", [q.stem], "en")]} label="🔊 听题目" className="link listen-stem" />}
         {q.code && <pre className="code">{q.code}</pre>}
         {q.type === "multi" && (
           <div>

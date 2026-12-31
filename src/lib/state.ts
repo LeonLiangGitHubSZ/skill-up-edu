@@ -1,6 +1,7 @@
 // 学习记录（只存在本机 IndexedDB）。所有修改都通过 update(draft => ...) 在副本上进行。
 import { STUDY_PLAN } from "../data/program";
 import { addDays, dayKey, daysBetween, weekKey } from "./date";
+import type { SpeechPrefs } from "./speech";
 import { nextCard, type CardRec, type Result } from "./srs";
 
 export const HEART_MAX = 5;
@@ -48,7 +49,7 @@ export interface AppState {
   checks?: Record<string, string>;
   /** 看过的最新一条更新说明（data/changelog.ts 的 id） */
   seenRelease?: string;
-  settings: { active: string; sound: boolean; hearts: boolean; reminder?: { enabled: boolean; time: string } };
+  settings: { active: string; sound: boolean; hearts: boolean; reminder?: { enabled: boolean; time: string }; speech?: SpeechPrefs };
 }
 
 export interface MockRecord {
