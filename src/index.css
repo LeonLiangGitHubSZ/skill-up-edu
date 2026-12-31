@@ -275,3 +275,69 @@ h1, h2 { margin: 0; }
 .brief-card h3 { margin: 0 0 10px; font-size: 18px; line-height: 1.4; }
 .brief-card ul { margin: 0 0 6px; padding-left: 20px; font-size: 15px; line-height: 1.7; }
 .brief-card li + li { margin-top: 8px; }
+
+/* 首页考试卡 */
+.exam-card { margin: 10px 14px 0; border: 2px solid #fecaca; background: #fff7f7; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.exam-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--bad-d); }
+.exam-head b { font-size: 16px; }
+.exam-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px dashed #fecaca; }
+.exam-row.done { opacity: .55; }
+.exam-when { color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.exam-name { flex: 1; min-width: 0; }
+.exam-st { font-weight: 800; color: var(--bad); white-space: nowrap; }
+.exam-row.done .exam-st { color: var(--ok-d); }
+.exam-today { font-size: 13px; line-height: 1.55; background: #fff; border-radius: 10px; padding: 8px 10px; }
+.exam-today b { color: var(--bad-d); }
+.exam-check-toggle { display: flex; justify-content: space-between; border: none; background: #fff; border-radius: 10px; padding: 9px 10px; font-size: 14px; font-weight: 700; }
+.check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 4px 2px; }
+.check-row input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--ok); }
+.check-row.on span { color: var(--sub); text-decoration: line-through; }
+.exam-tip { font-size: 12px; color: var(--bad-d); }
+
+/* 专项练习 */
+.pill.on { border-color: var(--pri); color: var(--pri); background: var(--pri-l); font-weight: 700; }
+.pill.strong { color: var(--txt); font-size: 13px; padding: 5px 12px; }
+.chap-stat { display: flex; align-items: center; gap: 6px; width: 100%; border: none; border-top: 1px solid var(--line); background: none; padding: 9px 0; text-align: left; font-size: 13px; }
+.chap-stat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chap-stat-bar { width: 56px; height: 8px; flex: none; background: var(--line); border-radius: 5px; overflow: hidden; }
+.chap-stat-bar i { display: block; height: 100%; background: var(--ok); }
+.chap-stat-bar i.bad { background: var(--bad); }
+em.weak, em.heavy { flex: none; white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 0 5px; margin-left: 6px; }
+em.weak { color: var(--bad-d); background: var(--bad-l); }
+em.heavy { color: var(--warn-d); background: var(--warn-l); border: 1px solid #fed7aa; }
+
+/* 知识页 */
+.search-box { display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: 14px; padding: 0 12px; margin-bottom: 12px; background: #fff; }
+.search-box input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 16px; padding: 11px 0; background: none; }
+.search-scope { margin-bottom: 4px; }
+.hit { display: block; width: 100%; border: none; border-bottom: 1px solid var(--line); background: none; padding: 9px 2px; text-align: left; font-size: 14px; line-height: 1.55; }
+.hit-text { margin-top: 2px; }
+.hit mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
+.guide-card { border-color: #c7d2fe; background: var(--pri-l); gap: 0; }
+.guide-title { font-weight: 800; font-size: 15px; color: var(--pri-d); margin-bottom: 4px; }
+.fold + .fold { border-top: 1px solid #c7d2fe; }
+.fold-head { display: flex; justify-content: space-between; width: 100%; border: none; background: none; padding: 9px 0; font-size: 14px; font-weight: 700; text-align: left; }
+.fold-body { padding-bottom: 8px; line-height: 1.6; }
+.pts { margin: 2px 0 6px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.pts li + li { margin-top: 3px; }
+.chap { border: 2px solid var(--line); border-radius: 14px; margin-bottom: 8px; }
+.chap.open { border-color: #c7d2fe; }
+.chap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border: none; background: none; padding: 11px 12px; text-align: left; font-size: 14px; }
+.chap-title { font-weight: 700; min-width: 0; }
+.chap-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.chap-body p { margin: 0 0 4px; line-height: 1.6; }
+.chap-body .link { align-self: flex-start; margin: 4px 0; }
+.chap-label { font-size: 12px; font-weight: 800; color: var(--pri-d); margin-top: 4px; }
+.lesson-notes { border-top: 1px dashed var(--line); padding-top: 4px; }
+.chap-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.chap-actions .btn { padding: 8px 14px; font-size: 14px; }
+
+/* 路线页：成绩 */
+.course-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.score-input { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--sub); }
+.score-input input { width: 52px; border: 1.5px solid var(--line); border-radius: 8px; padding: 3px 6px; font: inherit; font-size: 16px; text-align: center; color: var(--txt); }
+.score-input.bad input { border-color: var(--bad); }
+.score-input em { font-style: normal; color: var(--bad); }
+.score-line { font-size: 14px; }
+.ok-text { color: var(--ok-d); }
+.warn-text { color: var(--warn-d); }

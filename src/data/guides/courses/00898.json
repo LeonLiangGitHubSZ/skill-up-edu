@@ -1,0 +1,223 @@
+{
+ "code": "00898",
+ "book": "《JSP 应用与开发技术（第 3 版）》",
+ "bookMeta": "马建红、李学相 · 清华大学出版社 · 2019 · 教材代号 008981",
+ "syllabus": "南航大纲（高纲 4295），附题型示例",
+ "scope": "考第 1–8、10、11 章",
+ "notExamined": [
+  "第 9 章 JDBC 与 JavaBean 应用实例",
+  "第 12–16 章（JSTL、自定义标签库、网上书店、调查问卷系统、Web 应用开发实践）",
+  "各章里标“不作考核要求”的节，如 MyEclipse、Servlet 3.0 注解、分页显示、上传组件包"
+ ],
+ "ratios": [
+  [
+   "能力层次",
+   "识记 20% · 领会 40% · 应用 40%"
+  ],
+  [
+   "难度",
+   "易 : 较易 : 较难 : 难 = 2 : 3 : 3 : 2"
+  ],
+  [
+   "考试",
+   "闭卷笔试，150 分钟，60 分及格"
+  ]
+ ],
+ "focus": [
+  "分量最重的是第 4 章（内置对象），其次第 3 章（基本语法）、第 10 章（Servlet）、第 8 章（JDBC）。",
+  "综合应用题估计 2 道共 30 分，要手写代码：表单加 request、session 或 Cookie 实现登录、JDBC 增删改查、Servlet 和过滤器，每类至少练 1 道，并默写骨架。",
+  "判断改错常考易混的几对：forward 与 sendRedirect、include 指令与动作、Cookie 与 session、ServletConfig 与 ServletContext。",
+  "应用层次占 40%，比 04751 高：代码阅读题要会推输出结果。"
+ ],
+ "keyLabel": "大纲重点",
+ "chapters": [
+  {
+   "no": 1,
+   "title": "JSP 与 Web 技术概论",
+   "unit": 1,
+   "heavy": false,
+   "about": "Web 应用基础（HTTP、URL）、静态网页与 HTML、动态网页技术、网站数据库、JSP 与相关技术、软件编程体系和企业应用开发架构。",
+   "points": [
+    "HTTP 通信：建立连接 → 发送请求 → 返回响应 → 关闭连接；URL 由协议、主机、端口、资源路径组成，Tomcat 默认端口 8080。",
+    "客户端脚本（JavaScript）在浏览器里执行；JSP 在服务器端执行，结果以 HTML 返回浏览器。",
+    "JSP 运行流程：第一次请求时，JSP 被翻译成 Servlet（.java），再编译成 .class 执行；以后直接执行。",
+    "B/S 只需要浏览器，维护、升级方便；C/S 的客户端要安装和维护，但响应快、交互强。"
+   ],
+   "subj": "简答：客户端与服务器端网页语言的区别；B/S 与 C/S 的优缺点。综合应用：JSP、Servlet、JavaBean 的关联与运作（大纲样题）。",
+   "key": "JSP 的本质和运行流程；软件编程体系及开发架构"
+  },
+  {
+   "no": 2,
+   "title": "JSP 的开发和运行环境",
+   "unit": 2,
+   "heavy": false,
+   "about": "JDK、Tomcat、Eclipse Java EE 的安装和配置。",
+   "points": [
+    "JAVA_HOME 设为 JDK 的安装目录（不是 bin），Path 中加入 %JAVA_HOME%\\bin。",
+    "Tomcat 是开源、轻量的 JSP/Servlet 容器；访问格式 http://主机:8080/应用名/页面，地址里不写 webapps。",
+    "Web 应用目录：页面放在应用根目录，WEB-INF 下有 web.xml、classes（类文件）、lib（JAR 包）。"
+   ],
+   "subj": "题量少，以单选、判断为主。",
+   "key": "Eclipse Java EE 开发环境的安装和配置"
+  },
+  {
+   "no": 3,
+   "title": "JSP 基本语法",
+   "unit": 3,
+   "heavy": true,
+   "about": "JSP 文件结构，脚本元素、指令元素、动作元素。",
+   "points": [
+    "声明 <%! %> 定义成员变量和方法；脚本代码 <% %> 每次请求都执行，里面的变量是局部变量；表达式 <%= %> 输出值，末尾不加分号。",
+    "指令 <%@ %> 有 page、include、taglib 三种，在翻译阶段起作用；page 常用属性有 contentType、pageEncoding、import、errorPage。",
+    "<%@ include file=\"…\" %> 是静态包含（翻译时合并成一个文件）；<jsp:include page=\"…\"/> 是动态包含（运行时各自执行）。",
+    "<jsp:forward> 是服务器端跳转：地址栏不变、共享 request，后面的代码不再执行，常用来写登录验证。",
+    "JSP 注释 <%-- --%> 不会发到客户端；HTML 注释 <!-- --> 会发到客户端。"
+   ],
+   "subj": "简答：指令元素的种类、语法和作用；include 两种方式的区别。综合应用：用 <jsp:forward> 写登录验证。",
+   "key": "JSP 文件结构；声明变量和方法；include 指令与动作的区别；用 <jsp:forward> 写登录验证"
+  },
+  {
+   "no": 4,
+   "title": "JSP 内置对象",
+   "unit": 4,
+   "heavy": true,
+   "about": "9 个内置对象：request、response、out、session、application、pageContext、config、page、exception。本课程分量最重的一章。",
+   "points": [
+    "request：getParameter() 返回 String，没有该参数时返回 null；复选框用 getParameterValues()；POST 提交的中文先 setCharacterEncoding(\"UTF-8\")，要在第一次取参数之前调用。",
+    "response.sendRedirect() 是客户端重定向：地址栏改变、两次请求、不共享 request；<jsp:forward> 正好相反。",
+    "session 每个用户一个，数据存在服务器端，靠 JSESSIONID 识别用户；setMaxInactiveInterval() 以秒计，invalidate() 使其失效。",
+    "application 整个应用只有一个、所有用户共享（如网站计数器）；作用范围从小到大：page < request < session < application。",
+    "out 缓冲区：flush() 把内容发给客户端；clear() 和 clearBuffer() 只清除不输出，已经 flush 过再调 clear() 会抛异常，clearBuffer() 不会。"
+   ],
+   "subj": "简答：GET 与 POST 的区别；out 缓冲区和三个方法的区别。综合应用：表单提交与显示、简单计算器、访客计数、登录。",
+   "key": "各内置对象的功能；用 request 提交并展示数据；sendRedirect() 与 <jsp:forward> 的区别；设置响应状态行"
+  },
+  {
+   "no": 5,
+   "title": "Cookie 及会话追踪",
+   "unit": 5,
+   "heavy": false,
+   "about": "Cookie 的概念和读写、会话与会话追踪的 4 种方式、session 的生命周期。",
+   "points": [
+    "Cookie 是服务器生成、存在客户端的名/值文本（单个一般不超过 4KB）：new Cookie(名, 值) → setMaxAge(秒) → response.addCookie()。",
+    "读取用 request.getCookies() 得到数组，遍历找名字；addCookie() 之后本次请求读不到，下一次请求才会带回来。",
+    "setMaxAge(0) 立即删除；不设有效期（默认 -1）是临时 Cookie，关闭浏览器就没了。",
+    "会话追踪的 4 种方式：隐藏表单域、URL 重写、Cookie、session。"
+   ],
+   "subj": "简答：Cookie 与 session 的区别和联系。综合应用：“记住我”（用 Cookie 保存用户名）。",
+   "key": "Cookie 的概念和用途；Cookie 的工作过程和遍历方法"
+  },
+  {
+   "no": 6,
+   "title": "JavaBean 和表单处理",
+   "unit": 6,
+   "heavy": false,
+   "about": "Model1（纯 JSP、JSP+JavaBean）与 Model2（MVC），JavaBean 的编写和在 JSP 中的使用。",
+   "points": [
+    "Model1 以 JSP 为核心；Model2 就是 MVC：JSP 做视图、Servlet 做控制器、JavaBean 做模型。",
+    "JavaBean 三个条件：public 类、public 无参构造方法、private 属性加 public 的 getXxx()/setXxx()。",
+    "<jsp:useBean id=\"…\" class=\"…\" scope=\"…\"/> 创建或取得 Bean；<jsp:setProperty name=\"…\" property=\"*\"/> 把同名请求参数全部赋给属性；<jsp:getProperty> 取属性值。"
+   ],
+   "subj": "简答：JavaBean 的条件和好处；JSP、Servlet、JavaBean 各自的作用和关系。综合应用：用 JavaBean 处理表单。",
+   "key": "Model1 与 Model2 的区别、JavaBean 的概念与必要性；用 JavaBean 开发"
+  },
+  {
+   "no": 7,
+   "title": "JSP 中的文件操作",
+   "unit": 7,
+   "heavy": false,
+   "about": "数据流与 File 类、读写文本文件、浏览文件、创建和删除目录、文件的上传和下载。",
+   "points": [
+    "字节流的顶层类是 InputStream、OutputStream，字符流是 Reader、Writer，都在 java.io 包，用 <%@ page import=\"java.io.*\" %> 导入。",
+    "读文本：BufferedReader 套 FileReader，readLine() 读到末尾返回 null；写文本：new FileWriter(路径, true) 是追加，不加 true 会覆盖原文件。",
+    "File 类表示文件或目录：exists()、mkdir()、delete()、listFiles() 等；application.getRealPath(\"/\") 取得应用根目录的绝对路径。",
+    "读写完记得 close()，并捕获 IOException。"
+   ],
+   "subj": "简答：数据流的分类和各类的顶层类。综合应用：逐行复制文本文件、读写文本。",
+   "key": "读写文件的主要过程和相关类；编写读写文本文件的 JSP"
+  },
+  {
+   "no": 8,
+   "title": "应用 JDBC 进行数据库开发",
+   "unit": 8,
+   "heavy": true,
+   "about": "JDBC 概述与驱动类型、连接数据库、用 Statement 和 PreparedStatement 操作数据库、连接池。",
+   "points": [
+    "六步：① Class.forName() 加载驱动 ② DriverManager.getConnection(url, 用户, 密码) ③ 创建 Statement 或 PreparedStatement ④ 执行 SQL ⑤ 处理 ResultSet ⑥ 按 ResultSet、Statement、Connection 的顺序关闭。",
+    "executeQuery() 执行 SELECT，返回 ResultSet；executeUpdate() 执行增删改，返回影响的行数；execute() 执行任意 SQL，返回 boolean。",
+    "PreparedStatement 预编译、用 ? 占位，setXxx(序号, 值) 的序号从 1 开始；效率高，还能防 SQL 注入。",
+    "4 类驱动：JDBC-ODBC 桥、本地 API、网络纯 Java、本地协议纯 Java（最常用）；MySQL 的 URL 写 jdbc:mysql://主机:3306/库名。",
+    "连接池预先建好连接、重复使用；从池里取的连接调用 close() 只是归还。"
+   ],
+   "subj": "简答：JDBC 访问数据库的步骤和每步的方法；Statement 的三个执行方法。综合应用：JSP 连接 MySQL 做查询、插入、修改（大纲样题就是测试连接）。",
+   "key": "JDBC 的概念、相关类和主要方法（特别是 Statement）；用 JDBC 操作数据表；连接池原理"
+  },
+  {
+   "no": 10,
+   "title": "Servlet 基础",
+   "unit": 10,
+   "heavy": true,
+   "about": "Servlet 的概念与特点、开发部署、请求与响应、配置、会话追踪、Servlet 上下文。",
+   "points": [
+    "Servlet 是运行在服务器端容器（如 Tomcat）中的 Java 程序；JSP 本质上也会被翻译成 Servlet。",
+    "生命周期：实例化 → init()（只调一次）→ 每次请求调用 service()（再转到 doGet/doPost）→ 销毁前调用 destroy()（只调一次）。",
+    "编写：继承 HttpServlet，重写 doGet()/doPost()；在 web.xml 中用 <servlet> 和 <servlet-mapping> 配置访问路径。",
+    "ServletConfig 每个 Servlet 一个，读 <init-param>；ServletContext 每个应用一个（就是 application），读 <context-param>。",
+    "<load-on-startup> 为正数时，容器一启动就初始化这个 Servlet。"
+   ],
+   "subj": "简答：ServletConfig 与 ServletContext 的区别；Servlet 的生命周期。综合应用：写 LoginServlet 处理登录。",
+   "key": "Servlet 的概念、特点和工作原理"
+  },
+  {
+   "no": 11,
+   "title": "使用 Servlet 过滤器和监听器",
+   "unit": 11,
+   "heavy": false,
+   "about": "过滤器的原理、编写和配置，Servlet 监听器。",
+   "points": [
+    "过滤器实现 Filter 接口（init、doFilter、destroy），在请求到达目标资源之前、响应返回之后处理；常用于统一编码、登录检查、日志。",
+    "chain.doFilter() 放行：它之前的代码在请求到达前执行，之后的代码在响应返回时执行；多个过滤器按 <filter-mapping> 的顺序组成过滤器链。",
+    "在 web.xml 中用 <filter> 和 <filter-mapping> 配置，可以用 <init-param> 传参数（如编码）。",
+    "监听器监听 ServletContext、HttpSession、ServletRequest 的创建、销毁和属性变化；HttpSessionListener 可以统计在线人数。"
+   ],
+   "subj": "简答：过滤器的作用和工作流程。综合应用：编码过滤器 EncodingFilter、在线人数监听器。",
+   "key": "过滤器和监听器的概念、功能和主要工作流程"
+  }
+ ],
+ "tips": [
+  [
+   "单项选择题",
+   "代码细节多，比如 getParameter() 的返回值、作用范围、生命周期方法的调用次数。"
+  ],
+  [
+   "判断改错题",
+   "判为错的要写出改正，照大纲样题：错误，“服务器端”改为“客户端浏览器”。"
+  ],
+  [
+   "简答题",
+   "比较类的题逐项对比，比如 GET 与 POST 从数据位置、长度限制、安全性、用途几方面比较。"
+  ],
+  [
+   "综合应用题",
+   "大纲样题注明“写出主要内容即可”：写 page 指令（contentType、import）、取参数并处理中文、核心逻辑、输出结果；JDBC 题写全六步并关闭资源；Servlet、过滤器题写清类结构和 web.xml 配置。"
+  ]
+ ],
+ "cross": [
+  [
+   "00898 第 8 章 ↔ 04735 第 4 章",
+   "JDBC 里执行的就是 SQL。查询和增删改会写了，JDBC 代码题就只剩六步骨架。"
+  ],
+  [
+   "00898 第 8 章 ↔ 04751 第 9 章",
+   "PreparedStatement 用 ? 占位，能防 SQL 注入，这也是 Web 站点安全的常见措施。"
+  ],
+  [
+   "00898 第 4、5、11 章 ↔ 04751 第 6 章",
+   "登录、session、Cookie、用过滤器做登录检查，就是身份认证和访问控制在网站里的写法。"
+  ],
+  [
+   "00898 第 1 章 ↔ 04751 第 2 章",
+   "HTTP 是明文传输；https 就是 HTTP 加上 SSL/TLS，SSL/TLS 位于传输层与应用层之间。"
+  ]
+ ]
+}

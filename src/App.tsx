@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { Home } from "./screens/Home";
+import { Knowledge } from "./screens/Knowledge";
 import { Me } from "./screens/Me";
 import { MockExam } from "./screens/MockExam";
 import { Quiz, type QuizSpec } from "./screens/Quiz";
@@ -9,11 +10,13 @@ import { RoutePlan } from "./screens/RoutePlan";
 import { buildBrief } from "./lib/brief";
 import { assemblePaper, type Paper } from "./lib/mock";
 import { dueQuestions } from "./lib/state";
+import type { Question, Unit } from "./data/types";
 import { useStore } from "./store";
 
-type Tab = "learn" | "route" | "review" | "me";
+type Tab = "learn" | "know" | "route" | "review" | "me";
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: "learn", icon: "🏠", label: "学习" },
+  { id: "know", icon: "📚", label: "知识" },
   { id: "route", icon: "🗺️", label: "路线" },
   { id: "review", icon: "🔁", label: "复习" },
   { id: "me", icon: "👤", label: "我的" },
@@ -29,6 +32,14 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [tab, quiz, mock]);
+
+  const openBrief = (unit: Unit, title: string) => {
+    const b = buildBrief(unit, state.flags);
+    if (b.questions.length) setQuiz({ mode: "brief", title, questions: b.questions, cards: b.cards });
+  };
+  const openPractice = (title: string, questions: Question[]) => {
+    if (questions.length) setQuiz({ mode: "review", title, questions });
+  };
 
   if (mock)
     return (
@@ -56,17 +67,15 @@ export default function App() {
       {tab === "learn" && (
         <Home
           onLesson={(course, lesson) => setQuiz({ mode: "lesson", course, lesson })}
-          onBrief={(unit, title) => {
-            const b = buildBrief(unit, state.flags);
-            if (b.questions.length) setQuiz({ mode: "brief", title, questions: b.questions, cards: b.cards });
-          }}
+          onBrief={openBrief}
           onReview={() => setTab("review")}
         />
       )}
+      {tab === "know" && <Knowledge onBrief={openBrief} onPractice={openPractice} />}
       {tab === "route" && <RoutePlan />}
       {tab === "review" && (
         <Review
-          onStart={(title, questions) => questions.length && setQuiz({ mode: "review", title, questions })}
+          onStart={openPractice}
           onMock={(course) => {
             const paper = assemblePaper(course, state.flags);
             if (paper?.items.length) setMock(paper);

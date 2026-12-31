@@ -1,3 +1,4 @@
+import { ExamCard } from "../components/ExamCard";
 import { TopBar } from "../components/TopBar";
 import { WhatsNew } from "../components/WhatsNew";
 import { getBank } from "../data/banks";
@@ -33,6 +34,7 @@ export function Home({ onLesson, onBrief, onReview }: { onLesson: (course: strin
         <WhatsNew />
         <Urgency pace={pace} name={course?.name ?? code} />
         <RegistrationNotice />
+        <ExamCard />
         {pace.sprint && <div className="notice hot">⏰ 考前冲刺周：新课先停一停，专心复习到期题和错题，到「复习」页做几套模拟卷。</div>}
 
         <div className="goal">

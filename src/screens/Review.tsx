@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { PracticePanel } from "../components/PracticePanel";
+import { QuestionSheet } from "../components/QuestionDetail";
 import { TopBar } from "../components/TopBar";
 import { findQuestion, getBank } from "../data/banks";
 import { courseByCode } from "../data/program";
@@ -9,7 +11,6 @@ import { dueQuestions, HEART_MAX, nextHeartAt, wrongQuestions } from "../lib/sta
 import { useStore } from "../store";
 
 const SESSION_SIZE = 15;
-const LETTERS = "ABCDE";
 
 const toQuestions = (ids: string[]) => ids.map(findQuestion).filter((q): q is Question => !!q);
 
@@ -82,6 +83,9 @@ export function Review({ onStart, onMock }: { onStart: (title: string, questions
           </div>
         )}
 
+        <h2 className="section-title">专项练习 <span className="muted small">按题型、按章找薄弱点</span></h2>
+        <PracticePanel onStart={onStart} />
+
         <h2 className="section-title">模拟考试 <span className="muted small">按真实题型组卷，整套做完再看答案</span></h2>
         {studying.map((code) => {
           const spec = PAPERS[code];
@@ -153,47 +157,7 @@ export function Review({ onStart, onMock }: { onStart: (title: string, questions
         )}
       </div>
 
-      {detail && (
-        <div className="sheet-backdrop" onClick={() => setDetail(null)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <QuestionDetail q={detail} />
-            <button className="btn" onClick={() => setDetail(null)}>关 闭</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function QuestionDetail({ q }: { q: Question }) {
-  return (
-    <div className="detail">
-      {q.passage && <div className="passage">{q.passage}</div>}
-      <div className="qtext small-q">{q.stem}</div>
-      {q.code && <pre className="code">{q.code}</pre>}
-      {q.type === "single" && (
-        <ol className="opts-list">
-          {q.options.map((o, i) => (
-            <li key={i} className={i === q.answer ? "right-text" : ""}>{LETTERS[i]}. {o}</li>
-          ))}
-        </ol>
-      )}
-      {q.type === "multi" && (
-        <ol className="opts-list">
-          {q.options.map((o, i) => (
-            <li key={i} className={q.answer.includes(i) ? "right-text" : ""}>{LETTERS[i]}. {o}</li>
-          ))}
-        </ol>
-      )}
-      {q.type === "judge" && <p><b>{q.answer ? "正确" : `错误。改错：${q.fix}`}</b></p>}
-      {q.type === "fill" && <p><b>答案：{q.answers.join(" / ")}</b></p>}
-      {q.type === "short" && (
-        <>
-          <ol>{q.points.map((p, i) => <li key={i}>{p}</li>)}</ol>
-          {q.answer && <pre className="code">{q.answer}</pre>}
-        </>
-      )}
-      <p className="muted small">{q.explain}</p>
+      {detail && <QuestionSheet q={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 }
